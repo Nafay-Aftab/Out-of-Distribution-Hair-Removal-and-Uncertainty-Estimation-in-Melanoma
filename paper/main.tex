@@ -22,10 +22,8 @@
 
 \title{Out-of-Distribution Hair Removal and Uncertainty Estimation in Melanoma}
 
-\author{\IEEEauthorblockN{Nafay Aftab}
-\IEEEauthorblockA{\textit{Department of Computer Science / AI} \\
-\textit{University Research Project}\\
-Email: author@university.edu}
+\author{\IEEEauthorblockN{Muhammad Nafay Aftab, Muhammad Ahmed, and Abdullah Waseem}
+\IEEEauthorblockA{\textit{Department of Computer Science}}
 }
 
 \maketitle
@@ -108,15 +106,15 @@ Fig.~\ref{fig:architecture} illustrates the complete experimental architecture.
 \end{figure*}
 
 \subsection{DullRazor Morphological Hair Removal}
-Given an RGB dermoscopic image $I \in \{0,\dots,255\}^{H\times W\times 3}$ standardized to $256\times 256$ before $224\times 224$ model input, we convert $I$ to luminance grayscale $G$ and compute a valid field-of-view mask $V$ by eroding $(G > 30)$ and zeroing an 8-pixel frame margin to suppress circular dermatoscope vignette borders. Following Lee \textit{et al.} \cite{lee1997dullrazor}, we apply directional morphological closing across four orientations $\theta \in \{0^\circ, 45^\circ, 90^\circ, 135^\circ\}$ using linear structuring elements $B_\theta$ of length $L=13$:
+Given an RGB dermoscopic image $I \in \{0,\dots,255\}^{H\times W\times 3}$ standardized to $256\times 256$ before $224\times 224$ model input, we convert $I$ to luminance grayscale $G$ and compute a valid field-of-view mask $V$ by eroding $(G > 30)$ and zeroing an 8-pixel frame margin to suppress circular dermatoscope vignette borders. Following Lee \textit{et al.} \cite{lee1997dullrazor}, the directional black-hat hair response in \eqref{eq:blackhat} applies morphological closing ($\bullet$) across four orientations $\theta \in \{0^\circ, 45^\circ, 90^\circ, 135^\circ\}$ using linear structuring elements $B_\theta$ of length $L=13$:
 \begin{equation}
-M_{\mathrm{bh}}(u,v) = V(u,v)\cdot \max_{\theta} \Big((G \bullet B_\theta)(u,v) - G(u,v)\Big),
+M_{\mathrm{bh}}(u,v) = V(u,v)\cdot \max_{\theta} \Big((G \bullet B_\theta)(u,v) - G(u,v)\Big).
 \label{eq:blackhat}
 \end{equation}
-where $\bullet$ denotes morphological closing. Thresholding $M_{\mathrm{bh}}(u,v) > 22$ yields candidate dark structures; we filter 8-connected components by retaining only components with area $A \ge 14$ and either aspect ratio $\max(w/h, h/w) \ge 2.4$ or bounding-box fill ratio $A/(wh) \le 0.35$, suppressing compact melanocytic globules, followed by $3\times 3$ elliptical dilation to obtain the binary hair mask $\Omega_H$. Masked pixels $(u,v)\in \Omega_H$ are reconstructed via Telea fast-marching PDE inpainting \cite{shahzaib2025hair} with radius $r=3$, yielding $\tilde{I} = \mathcal{R}_{\mathrm{DR}}(I)$ and hair coverage fraction $\rho_H = |\Omega_H| / (HW)$.
+Thresholding $M_{\mathrm{bh}}(u,v) > 22$ from \eqref{eq:blackhat} yields candidate dark structures; we filter 8-connected components by retaining only components with area $A \ge 14$ and either aspect ratio $\max(w/h, h/w) \ge 2.4$ or bounding-box fill ratio $A/(wh) \le 0.35$, suppressing compact melanocytic globules, followed by $3\times 3$ elliptical dilation to obtain the binary hair mask $\Omega_H$. Masked pixels $(u,v)\in \Omega_H$ are reconstructed via Telea fast-marching PDE inpainting \cite{shahzaib2025hair} with radius $r=3$, yielding $\tilde{I} = \mathcal{R}_{\mathrm{DR}}(I)$ and hair coverage fraction $\rho_H = |\Omega_H| / (HW)$.
 
 \subsection{Classifier Architecture and Optimization}
-To balance representational capacity with computational reproducibility on resource-constrained clinical hardware (4\,GB GPU VRAM), we compared ResNet-50 \cite{he2016resnet} and EfficientNet-B0 \cite{tan2019efficientnet} in a single-epoch pilot benchmark on ISIC 2019 ($0.8597$ vs.\ $0.8621$ validation ROC-AUC at $9$\,m\,$01$\,s vs.\ $3$\,m\,$37$\,s per epoch with single-process threaded prefetching) and selected the ImageNet-pretrained EfficientNet-B0 encoder $f_{\mathrm{enc}}(\cdot)$ with global average pooling ($d=1280$) followed by a regularized MC Dropout projection head: $\mathrm{Dropout}(p=0.3) \rightarrow \mathrm{Linear}(1280, 256) \rightarrow \mathrm{ReLU} \rightarrow \mathrm{Dropout}(p=0.3) \rightarrow \mathrm{Linear}(256, 1)$. To address class imbalance without test leakage, models are trained using positive class-weighted binary cross-entropy computed strictly from the training fold ($w_{\mathrm{pos}} = N_{\mathrm{neg}}^{\mathrm{tr}} / N_{\mathrm{pos}}^{\mathrm{tr}}$):
+To balance representational capacity with computational reproducibility on resource-constrained clinical hardware (4\,GB GPU VRAM), we compared ResNet-50 \cite{he2016resnet} and EfficientNet-B0 \cite{tan2019efficientnet} in a single-epoch pilot benchmark on ISIC 2019 ($0.8597$ vs.\ $0.8621$ validation ROC-AUC at $9$\,m\,$01$\,s vs.\ $3$\,m\,$37$\,s per epoch with single-process threaded prefetching) and selected the ImageNet-pretrained EfficientNet-B0 encoder $f_{\mathrm{enc}}(\cdot)$ with global average pooling ($d=1280$) followed by a regularized MC Dropout projection head: $\mathrm{Dropout}(p=0.3) \rightarrow \mathrm{Linear}(1280, 256) \rightarrow \mathrm{ReLU} \rightarrow \mathrm{Dropout}(p=0.3) \rightarrow \mathrm{Linear}(256, 1)$. To address class imbalance without test leakage, models optimize the positive class-weighted binary cross-entropy loss defined in \eqref{eq:bce} with $w_{\mathrm{pos}} = N_{\mathrm{neg}}^{\mathrm{tr}} / N_{\mathrm{pos}}^{\mathrm{tr}}$ computed strictly from the training fold:
 \begin{equation}
 \mathcal{L}_{\mathrm{BCE}}(y, z) = -\Big[w_{\mathrm{pos}} y \log \sigma(z) + (1-y)\log(1-\sigma(z))\Big],
 \label{eq:bce}
@@ -124,19 +122,19 @@ To balance representational capacity with computational reproducibility on resou
 where $z$ is the output logit and $\sigma(\cdot)$ is the logistic sigmoid. Training-only augmentations comprise random horizontal/vertical flips, $\pm 25^\circ$ rotations, mild affine shifts/scales, and slight color jitter ($\le 0.10$).
 
 \subsection{Test-Time MC Dropout Uncertainty Decomposition}
-At inference time, BatchNorm layers remain strictly in evaluation mode while Dropout layers remain stochastically active across $T=50$ forward passes \cite{gal2016dropout}, yielding sample probabilities $p^{(t)}(y=1\mid x) = \sigma(z^{(t)})$. Because stochastic dropout resides solely within the classification head, caching the $1280$-dimensional encoder features once per image preserves exact variational sampling at minimal runtime cost. The predictive mean and standard deviation are:
+At inference time, BatchNorm layers remain strictly in evaluation mode while Dropout layers remain stochastically active across $T=50$ forward passes \cite{gal2016dropout}, yielding sample probabilities $p^{(t)}(y=1\mid x) = \sigma(z^{(t)})$. Because stochastic dropout resides solely within the classification head, caching the $1280$-dimensional encoder features once per image preserves exact variational sampling at minimal runtime cost. The predictive mean probability and sample standard deviation are computed via \eqref{eq:mc_mean} and \eqref{eq:mc_std}:
 \begin{align}
 \bar{p}(y\mid x) &= \frac{1}{T}\sum_{t=1}^{T} p^{(t)}(y\mid x), \label{eq:mc_mean} \\
 \sigma_{\mathrm{MC}}(x) &= \sqrt{\frac{1}{T}\sum_{t=1}^{T}\big(p^{(t)}(y\mid x) - \bar{p}(y\mid x)\big)^2}. \label{eq:mc_std}
 \end{align}
-Following Shannon \cite{shannon1948entropy} and Kendall and Gal \cite{kendall2017uncertainties}, total predictive entropy $H[\bar{p}]$, aleatoric expected entropy $\mathbb{E}[H]$, and epistemic mutual information $I(y;\theta\mid x)$ are computed as:
+Following Shannon \cite{shannon1948entropy} and Kendall and Gal \cite{kendall2017uncertainties}, total predictive entropy \eqref{eq:pred_ent} decomposes into expected aleatoric entropy \eqref{eq:exp_ent} and epistemic mutual information \eqref{eq:mi}:
 \begin{align}
 H[\bar{p}] &= -\sum_{c\in\{0,1\}} \bar{p}_c(x)\log \bar{p}_c(x), \label{eq:pred_ent} \\
 \mathbb{E}_{q(\theta)}[H] &= -\frac{1}{T}\sum_{t=1}^{T}\sum_{c\in\{0,1\}} p_c^{(t)}(x)\log p_c^{(t)}(x), \label{eq:exp_ent} \\
 I(y;\theta\mid x) &= H[\bar{p}] - \mathbb{E}_{q(\theta)}[H], \label{eq:mi}
 \end{align}
 where $\bar{p}_c(x)=\bar{p}(y=c\mid x)$ and $p_c^{(t)}(x)=p^{(t)}(y=c\mid x)$.
-We benchmark calibration via Negative Log-Likelihood (NLL), Brier score, and 15-bin Expected Calibration Error (ECE) \cite{guo2017calibration,tyralis2024review}:
+We benchmark probability calibration via Negative Log-Likelihood (NLL), Brier score, and the 15-bin Expected Calibration Error (ECE) formulated in \eqref{eq:ece} \cite{guo2017calibration,tyralis2024review}:
 \begin{equation}
 \mathrm{ECE} = \sum_{m=1}^{15} \frac{|B_m|}{N}\big|\mathrm{acc}(B_m) - \mathrm{conf}(B_m)\big|.
 \label{eq:ece}

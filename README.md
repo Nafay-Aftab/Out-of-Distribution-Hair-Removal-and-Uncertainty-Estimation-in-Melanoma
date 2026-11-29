@@ -62,6 +62,7 @@ uv pip install -r requirements.txt
 | **Semantic CIFAR-10 OOD** | AUROC ($1-\mathrm{MSP}$ / MI) | $0.6319 \pm 0.0497$ | $0.6514 \pm 0.1438$ | $0.7806 \pm 0.0515$ | $\mathbf{0.7901 \pm 0.1746}$ |
 
 - **Compiled IEEE Manuscript:** [paper/manuscript.pdf](paper/manuscript.pdf) ([paper/main.tex](paper/main.tex))
+- **Pretrained Model Checkpoints (`weights/`):** [Google Drive Folder (`.pt` files)](https://drive.google.com/drive/folders/1i-3IpanhqQGvNATHKj2dOcLLqkdmztte) — see [weights/README.md](weights/README.md)
 
 ## Dataset Licensing & Attribution
 All images are retrieved directly from the official [ISIC Archive](https://challenge.isic-archive.com/data/) and remain subject to their respective CC-0 / CC-BY / CC-BY-NC attributions.

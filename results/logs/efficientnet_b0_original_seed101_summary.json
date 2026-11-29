@@ -1,0 +1,11 @@
+{
+  "run_name": "efficientnet_b0_original_seed101",
+  "backbone": "efficientnet_b0",
+  "preprocessing": "original",
+  "seed": 101,
+  "best_epoch": 6,
+  "best_val_auc": 0.88084647999056,
+  "val_threshold": 0.4499999999999999,
+  "elapsed_min": 60.42,
+  "checkpoint": "weights\\efficientnet_b0_original_seed101.pt"
+}

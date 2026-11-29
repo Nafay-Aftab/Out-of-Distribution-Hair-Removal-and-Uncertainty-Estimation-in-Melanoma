@@ -1,0 +1,11 @@
+{
+  "run_name": "efficientnet_b0_dullrazor_seed42",
+  "backbone": "efficientnet_b0",
+  "preprocessing": "dullrazor",
+  "seed": 42,
+  "best_epoch": 7,
+  "best_val_auc": 0.8701176860948615,
+  "val_threshold": 0.48499999999999993,
+  "elapsed_min": 69.66,
+  "checkpoint": "weights\\efficientnet_b0_dullrazor_seed42.pt"
+}

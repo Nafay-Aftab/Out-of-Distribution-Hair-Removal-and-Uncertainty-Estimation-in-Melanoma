@@ -1,0 +1,259 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\begin{document}
+
+\title{Out-of-Distribution Hair Removal and Uncertainty Estimation in Melanoma}
+
+\author{\IEEEauthorblockN{Nafay Aftab}
+\IEEEauthorblockA{\textit{Department of Computer Science / AI} \\
+\textit{University Research Project}\\
+Email: author@university.edu}
+}
+
+\maketitle
+
+\begin{abstract}
+Automated dermoscopic melanoma screening requires both robustness to visual acquisition artifacts and calibrated predictive uncertainty under distribution shift. Although morphological hair removal (e.g., DullRazor) and Bayesian uncertainty estimation (e.g., Test-Time Monte Carlo Dropout) have each been studied independently, their joint interaction across in-distribution (ID) lesions, hair-occluded covariate shifts, external cross-dataset acquisition shifts, and semantic out-of-distribution (OOD) inputs remains underexplored. In this study, we conduct a controlled $2\times 2$ factorial investigation isolating DullRazor morphological hair removal and Monte Carlo (MC) Dropout inference ($T=50$ stochastic forward passes) on a unified EfficientNet-B0 backbone trained across three random seeds ($\{42, 101, 2026\}$) on a strictly lesion-grouped 80/10/10 split of ISIC 2019 ($N=25{,}331$) and evaluated against a deduplicated external ISIC 2020 cohort ($N=2{,}927$ across $2{,}056$ patients), natural/synthetic hair-density strata, and non-dermoscopic CIFAR-10 semantic OOD samples ($N=1{,}000$). Empirically, DullRazor reveals a striking ID--OOD generalization trade-off: while ID test ROC-AUC remains comparable ($0.8921\pm 0.0065$ Original+MCD vs.\ $0.8896\pm 0.0055$ DullRazor+MCD, with DullRazor raising melanoma sensitivity from $79.05\%$ to $83.96\%$), external ISIC 2020 acquisition-shift ROC-AUC improves substantially from $0.7208\pm 0.0320$ to $0.7602\pm 0.0164$ ($+3.94\%$, DeLong $p=6.80\times 10^{-11}$ on Seed~42 and $p=4.85\times 10^{-7}$ on Seed~2026), while halving cross-seed generalization variance. On heavy-hair ISIC 2019 lesions ($N=545$), DullRazor significantly reduces predictive entropy (Wilcoxon $p=4.37\times 10^{-4}$). Furthermore, decomposing MC Dropout into epistemic mutual information improves semantic OOD detection from $0.6319\pm 0.0497$ (deterministic $1-\mathrm{MSP}$) to $0.7806\pm 0.0515$ (Original) and $0.7901\pm 0.1746$ (DullRazor) AUROC at just $3.90$\,ms/image via cached encoder features, whereas external ISIC 2020 exhibits near-OOD AUROC ($0.55\text{--}0.58$), underscoring the necessity of separating covariate shift from semantic OOD.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Melanoma classification, DullRazor, morphological hair removal, Monte Carlo Dropout, uncertainty estimation, out-of-distribution detection, dermoscopy, Grad-CAM.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Melanoma is the most aggressive and lethal form of cutaneous malignancy, making early dermoscopic screening critical for patient survival \cite{mohammed2026eg3pef,aljohani2026review,liu2026challenge}. Deep convolutional neural networks (CNNs) and vision transformers have achieved strong discriminative accuracy on curated dermoscopic benchmarks \cite{he2016resnet,codella2018isic,tschandl2018ham10000}. However, clinical deployment remains constrained by three coupled failure modes: (i) \emph{imaging artifacts}—most notably body hair occluding lesion borders and pigment networks \cite{wang2024hair,hammouda2026hair}; (ii) \emph{cross-center acquisition-domain shifts} caused by differences in dermatoscopes, illumination, resolution, and disease prevalence \cite{schreyer2026sage,rikhye2025gap}; and (iii) \emph{overconfident miscalibration} when classifiers encounter ambiguous borderline lesions or unfamiliar out-of-distribution (OOD) inputs \cite{guo2017calibration,gal2016dropout,abdullah2022bayesian}.
+
+Classical morphological hair removal, introduced by Lee \textit{et al.} via DullRazor \cite{lee1997dullrazor} and extended by SharpRazor \cite{kasmi2023sharprazor} and modern deep inpainting pipelines \cite{jutte2024synthetic,shahzaib2025hair,hammouda2026hair}, suppresses dark linear hair filaments prior to downstream classification. Yet morphological filtering introduces a fundamental clinical trade-off: while clearing occluding hairs can recover obscured lesion morphology, overly aggressive masks risk erasing genuine pigmented structures such as atypical networks or streaks \cite{wang2024hair}. Concurrently, recent uncertainty-aware frameworks—including Mohammed and Hassan's Entropy-Guided Three-Phase Ensemble Framework (EG-3PEF) \cite{mohammed2026eg3pef}, multi-criterion shift detectors such as SAGE \cite{schreyer2026sage}, conformal predictors \cite{fayyad2024conformal}, and evidential or Monte Carlo (MC) Dropout classifiers \cite{mahin2026vit,kumar2026dinov2,yogesh2026dermfusion}—quantify prediction confidence to flag ambiguous or shifted lesions. Crucially, however, prior uncertainty frameworks evaluate unfiltered dermoscopic images and typically treat MC Dropout solely as a post-hoc diagnostic readout \cite{mohammed2026eg3pef}, without examining whether hair occlusion inflates predictive uncertainty or whether morphological hair removal alters calibration and OOD separability.
+
+To bridge this gap, we present a systematic empirical study of DullRazor morphological hair removal combined with Test-Time MC Dropout uncertainty decomposition across four rigorously separated evaluation regimes: (1) an in-distribution (ID) lesion-grouped ISIC 2019 test set, (2) natural and controlled synthetic hair-occlusion covariate shifts, (3) an externally acquired, deduplicated ISIC 2020 cohort, and (4) semantic non-dermoscopic OOD inputs.
+
+\section{Related Work}
+\subsection{Dermoscopic Hair Removal and Artifact Mitigation}
+Lee \textit{et al.} \cite{lee1997dullrazor} pioneered DullRazor using multi-orientation grayscale morphological closing followed by bilinear interpolation. Kasmi \textit{et al.} \cite{kasmi2023sharprazor} introduced SharpRazor with tri-directional gradients and adaptive entropy thresholding to remove dark/light hairs and ruler markings. More recently, deep learning approaches have sought higher-fidelity hair restoration: Lee and You \cite{lee2023ebat} proposed EBAT combining bidirectional autoregressive transformers with CNNs; J\"utte \textit{et al.} \cite{jutte2024synthetic} established a synthetic hair benchmark demonstrating superior structural similarity (SSIM $0.9676$ vs.\ $0.9472$ for DullRazor); Shahzaib \textit{et al.} \cite{shahzaib2025hair} combined a Residual U-Net with TELEA inpainting on ISIC 2019 ($+2.53\%$ accuracy gain); and Hammouda \textit{et al.} \cite{hammouda2026hair} achieved PSNR improvements from $21.5$\,dB to $34.1$\,dB on HAM10000 and ISIC 2018. Wang \textit{et al.} \cite{wang2024hair} further confirmed empirically that hair presence alters AI lesion predictions, while Veeramani \textit{et al.} \cite{veeramani2024ddcnnf} routed hairy lesions through a separate feature-fusion branch. Despite these advances, existing hair-removal studies rely exclusively on deterministic inference and omit uncertainty calibration or cross-dataset OOD analysis.
+
+\subsection{Uncertainty Estimation and OOD Shift in Dermatology}
+Gal and Ghahramani \cite{gal2016dropout} proved that test-time dropout approximates variational Bayesian inference, while Kendall and Gal \cite{kendall2017uncertainties} and H\"ullermeier and Waegeman \cite{hullermeier2021aleatoric} formalized the decomposition into aleatoric (data) and epistemic (model) uncertainty using expected entropy and mutual information. Reviews by Gawlikowski \textit{et al.} \cite{gawlikowski2023survey}, Tyralis and Papacharalampous \cite{tyralis2024review}, and Alves \textit{et al.} \cite{alves2025bayesian} underscore the importance of proper scoring rules (NLL, Brier score) and Expected Calibration Error (ECE) \cite{guo2017calibration} in safety-critical domains.
+
+In dermatology, recent studies have increasingly targeted uncertainty and generalization gaps. Stutz \textit{et al.} \cite{stutz2025uncertain} evaluated dermatology AI under ground-truth ambiguity; Rikhye \textit{et al.} \cite{rikhye2025gap} and Gallo \textit{et al.} \cite{gallo2026multitask} addressed cross-clinic prevalence and heterogeneous dataset shifts; and Schreyer \textit{et al.} \cite{schreyer2026sage} introduced SAGE to detect OOD skin lesion images and acquisition artifacts across seven countries. Fayyad \textit{et al.} \cite{fayyad2024conformal} compared Conformal Prediction, MC Dropout, and Evidential Deep Learning under domain shift; Mahin and Li \cite{mahin2026vit} combined Swin Transformers with Dirichlet uncertainty for biopsy triage; Kumar \textit{et al.} \cite{kumar2026dinov2} paired DINOv2 with MC Dropout and temperature scaling; and Yogesh \textit{et al.} \cite{yogesh2026dermfusion} reduced ECE from $0.4395$ to $0.1575$ via MC Dropout and temperature scaling. Most directly related, Mohammed and Hassan \cite{mohammed2026eg3pef} proposed EG-3PEF using Shannon entropy routing and $T=100$ MC Dropout on ISIC 2019 ($97.60\%$ accuracy, $0.9969$ AUC), while noting computational complexity, lack of multi-center external shift validation, and unaddressed hair artifacts as open limitations. Recent explainability works \cite{alrabai2025xai,ashfaq2025skinsight,selvaraju2017gradcam} likewise apply Grad-CAM post-hoc without examining how artifact removal shifts saliency. Table~\ref{tab:lit_comparison} summarizes ten core 2024--2026 benchmarks relative to our study.
+
+\begin{table*}[t]
+\centering
+\caption{Comparison of Recent Peer-Reviewed Studies (2024--2026) on Dermoscopic Hair Removal, Uncertainty Estimation, and Distribution Shift}
+\label{tab:lit_comparison}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.3cm}p{3.0cm}p{2.3cm}p{2.9cm}p{1.3cm}p{1.3cm}p{1.4cm}@{}}
+\toprule
+\textbf{Study (Year)} & \textbf{Core Method} & \textbf{Dataset(s)} & \textbf{Key Reported Results} & \textbf{Hair Rem.} & \textbf{UQ / Cal.} & \textbf{OOD / Shift} \\
+\midrule
+Mohammed \& Hassan (2026) \cite{mohammed2026eg3pef} & EG-3PEF entropy routing, EFSV, targeted MixUp--CutMix, MC Dropout & ISIC 2019, Kaggle Skin Cancer & 97.60\% ACC, 0.9969 AUC (ISIC 2019); 97.42\% ACC (Skin Cancer) & No & MC-STD only & No \\
+Schreyer \textit{et al.} (2026) \cite{schreyer2026sage} & SAGE supervised autoencoder OOD \& artifact filtering & HAM10000 + 5 cohorts (7 countries) & Improved AUROC / FPR95; downstream malignancy filtering & No & Multi-crit. UQ & Yes (multi-center) \\
+Hammouda \textit{et al.} (2026) \cite{hammouda2026hair} & U-Net hair/artifact removal + Dice/BCE loss & HAM10000, ISIC 2018 & PSNR 21.5$\rightarrow$34.1\,dB; SSIM 0.89/0.92; ACC 84.2\%$\rightarrow$91.5\% & Yes (DL) & No & No \\
+Yogesh \textit{et al.} (2026) \cite{yogesh2026dermfusion} & DermFusion ResNet-50+CBAM/ViT, MC Dropout, Temp. Scaling & HAM10000 & 87.82\% ACC, 0.9799 AUC, 91.2\% Sens., ECE 0.4395$\rightarrow$0.1575 & No & Yes (MCD) & No \\
+Kumar \textit{et al.} (2026) \cite{kumar2026dinov2} & DINOv2 + MHSA + MC Dropout selective prediction & HAM10000 (lesion-disjoint) & 82.96\% ACC, 0.9601 macro AUC & No & Yes (MCD) & No \\
+Mahin \& Li (2026) \cite{mahin2026vit} & Swin Transformer + clinical metadata + Dirichlet EDL & ISIC composite (10,010) & 92.40\% ACC, 0.924 AUC, 92.37\% Sens., 89.5\% ambiguous flagged & No & Yes (EDL) & Ambig. triage \\
+Shahzaib \textit{et al.} (2025) \cite{shahzaib2025hair} & Residual U-Net + TELEA hair removal + DenseNet169 & ISIC 2019, ISIC 2018 & +2.53\% ACC from hair removal; 97.74\% peak ACC (ISIC 2019) & Yes (DL) & No & No \\
+J\"utte \textit{et al.} (2024) \cite{jutte2024synthetic} & Synthetic hair benchmark + CNN hair removal vs.\ DullRazor & Synthetic hair dermoscopy & CNN SSIM $0.9676\pm 0.0038$ vs.\ DullRazor $0.9472\pm 0.0155$ & Yes & No & No \\
+Fayyad \textit{et al.} (2024) \cite{fayyad2024conformal} & Conformal Prediction vs.\ MC Dropout vs.\ EDL & Skin lesion \& blood cell & Conformal Prediction outperformed MCD/EDL on domain shift & No & Yes & Yes (shift) \\
+Veeramani \textit{et al.} (2024) \cite{veeramani2024ddcnnf} & DDCNN-F separating hairy images + ABCDE fusion & ISIC 2019, ISIC 2020 & 93.75\% ACC, 98.4\% Spec., 0.98 AUC & Yes & No & No \\
+\textbf{Ours (2026)} & \textbf{2$\times$2 Factorial: DullRazor $\times$ MC Dropout + Grad-CAM} & \textbf{ISIC 2019 (ID) $\rightarrow$ ISIC 2020 (Shift) + Sem. OOD} & \textbf{Isolates artifact vs.\ epistemic uncertainty across 4 regimes} & \textbf{Yes} & \textbf{Yes (Full)} & \textbf{Yes (4 reg.)} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Research Gap and Contributions}
+As shown in Table~\ref{tab:lit_comparison}, prior work leaves a clear methodological gap: no study jointly isolates the $2\times 2$ causal interaction between morphological hair removal and Bayesian MC Dropout uncertainty decomposition across ID, artifact-shifted, cross-dataset, and semantic OOD regimes on a single controlled architecture. Rather than introducing multi-backbone ensemble bloat \cite{mohammed2026eg3pef}, we make four focused contributions:
+\begin{enumerate}
+    \item \textbf{Controlled $2\times 2$ Factorial Isolation:} We evaluate Original vs.\ DullRazor-preprocessed dermoscopy paired with Deterministic vs.\ MC Dropout inference on an identical EfficientNet-B0 backbone, strictly matched lesion-grouped 80/10/10 splits, and three independent random seeds.
+    \item \textbf{Multi-Regime OOD Taxonomy:} We distinguish in-distribution performance from (a) natural and controlled synthetic hair-occlusion covariate shift, (b) strictly deduplicated ISIC 2019$\rightarrow$ISIC 2020 acquisition-domain shift \cite{rotemberg2021isic2020}, and (c) non-dermoscopic semantic OOD inputs.
+    \item \textbf{Full Uncertainty \& Calibration Audit:} Moving beyond post-hoc MC standard deviation \cite{mohammed2026eg3pef}, we decompose total predictive entropy into aleatoric (expected entropy) and epistemic (mutual information) components, alongside NLL, Brier score, ECE, and OOD AUROC/AUPR/FPR95.
+    \item \textbf{Statistical \& Saliency Verification:} We validate performance and uncertainty differences via DeLong ROC tests \cite{delong1988comparing}, paired Wilcoxon signed-rank tests, and Grad-CAM \cite{selvaraju2017gradcam} attribution comparisons auditing both beneficial hair suppression and pigment-erosion failure modes.
+\end{enumerate}
+
+\section{Materials and Dataset}
+\subsection{ISIC 2019 Primary Cohort and 80/10/10 Grouped Splitting}
+We use the official ISIC 2019 Challenge Training dataset ($N=25{,}331$ images) spanning eight diagnostic categories: melanoma (\texttt{MEL}: 4,522), melanocytic nevus (\texttt{NV}: 12,875), basal cell carcinoma (\texttt{BCC}: 3,323), benign keratosis (\texttt{BKL}: 2,624), actinic keratosis (\texttt{AK}: 867), squamous cell carcinoma (\texttt{SCC}: 628), vascular lesion (\texttt{VASC}: 253), and dermatofibroma (\texttt{DF}: 239). To maintain exact semantic alignment with ISIC 2020's binary melanoma target, we map \texttt{MEL} to class $1$ ($4{,}522$ images, $17.85\%$) and all non-melanoma categories to class $0$ ($20{,}809$ images, $82.15\%$), while preserving fine-grained subtype labels for post-hoc uncertainty auditing (notably non-melanoma malignancies \texttt{BCC}/\texttt{SCC}).
+
+Because $23{,}247$ ISIC 2019 images share $11{,}847$ unique \texttt{lesion\_id} identifiers, naive random splitting risks severe cross-split lesion leakage. We apply 10-fold \texttt{StratifiedGroupKFold} grouped by \texttt{lesion\_id} (falling back to \texttt{isic\_id} when missing) to construct an exact, zero-leakage $80/10/10$ split: Training ($20{,}338$: $16{,}651$ non-melanoma / $3{,}687$ melanoma), Validation ($2{,}510$: $2{,}103$ / $407$), and ID Test ($2{,}483$: $2{,}055$ / $428$).
+
+\subsection{External ISIC 2020 Deduplication and OOD Regimes}
+The official ISIC 2020 Training dataset \cite{rotemberg2021isic2020} contains $33{,}126$ images across $2{,}056$ patients ($584$ melanomas, $1.76\%$ prevalence). Auditing against ISIC 2019 and the official \texttt{ISIC\_2020\_Training\_Duplicates.csv} removes $425$ internal duplicate pairs and confirms zero \texttt{isic\_id} or \texttt{lesion\_id} overlaps, yielding $32{,}701$ deduplicated records ($581$ melanomas, $32{,}120$ benign). A subsequent perceptual difference-hash (\texttt{dHash}) audit against all $25{,}331$ ISIC 2019 images identified and excluded $54$ cross-dataset near-duplicate collisions. Because ISIC 2019 and ISIC 2020 share contributing clinical centers, we rigorously frame our external evaluation cohort (all $571$ remaining deduplicated melanomas plus $2{,}356$ randomly sampled deduplicated benign lesions; $N=2{,}927$) as \emph{external acquisition-domain and class-prior shift}, distinct from \emph{hair-covariate shift} (natural hair-density strata and synthetic hair overlays) and \emph{semantic OOD} ($1{,}000$ non-dermoscopic CIFAR-10 images resized to $224\times 224$).
+
+\section{Proposed Methodology}
+Fig.~\ref{fig:architecture} illustrates the complete experimental architecture.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/fig1_architecture.png}
+    \caption{Complete architecture of the controlled $2\times 2$ pipeline integrating DullRazor morphological hair removal, EfficientNet-B0 feature extraction, Test-Time MC Dropout uncertainty decomposition, OOD scoring, and Grad-CAM attribution.}
+    \label{fig:architecture}
+\end{figure*}
+
+\subsection{DullRazor Morphological Hair Removal}
+Given an RGB dermoscopic image $I \in \{0,\dots,255\}^{H\times W\times 3}$ standardized to $256\times 256$ before $224\times 224$ model input, we convert $I$ to luminance grayscale $G$ and compute a valid field-of-view mask $V$ by eroding $(G > 30)$ and zeroing an 8-pixel frame margin to suppress circular dermatoscope vignette borders. Following Lee \textit{et al.} \cite{lee1997dullrazor}, we apply directional morphological closing across four orientations $\theta \in \{0^\circ, 45^\circ, 90^\circ, 135^\circ\}$ using linear structuring elements $B_\theta$ of length $L=13$:
+\begin{equation}
+M_{\mathrm{bh}}(u,v) = V(u,v)\cdot \max_{\theta} \Big((G \bullet B_\theta)(u,v) - G(u,v)\Big),
+\label{eq:blackhat}
+\end{equation}
+where $\bullet$ denotes morphological closing. Thresholding $M_{\mathrm{bh}}(u,v) > 22$ yields candidate dark structures; we filter 8-connected components by retaining only components with area $A \ge 14$ and either aspect ratio $\max(w/h, h/w) \ge 2.4$ or bounding-box fill ratio $A/(wh) \le 0.35$, suppressing compact melanocytic globules, followed by $3\times 3$ elliptical dilation to obtain the binary hair mask $\Omega_H$. Masked pixels $(u,v)\in \Omega_H$ are reconstructed via Telea fast-marching PDE inpainting \cite{shahzaib2025hair} with radius $r=3$, yielding $\tilde{I} = \mathcal{R}_{\mathrm{DR}}(I)$ and hair coverage fraction $\rho_H = |\Omega_H| / (HW)$.
+
+\subsection{Classifier Architecture and Optimization}
+To balance representational capacity with computational reproducibility on resource-constrained clinical hardware (4\,GB GPU VRAM), we compared ResNet-50 \cite{he2016resnet} and EfficientNet-B0 \cite{tan2019efficientnet} in a single-epoch pilot benchmark on ISIC 2019 ($0.8597$ vs.\ $0.8621$ validation ROC-AUC at $9$\,m\,$01$\,s vs.\ $3$\,m\,$37$\,s per epoch with single-process threaded prefetching) and selected the ImageNet-pretrained EfficientNet-B0 encoder $f_{\mathrm{enc}}(\cdot)$ with global average pooling ($d=1280$) followed by a regularized MC Dropout projection head: $\mathrm{Dropout}(p=0.3) \rightarrow \mathrm{Linear}(1280, 256) \rightarrow \mathrm{ReLU} \rightarrow \mathrm{Dropout}(p=0.3) \rightarrow \mathrm{Linear}(256, 1)$. To address class imbalance without test leakage, models are trained using positive class-weighted binary cross-entropy computed strictly from the training fold ($w_{\mathrm{pos}} = N_{\mathrm{neg}}^{\mathrm{tr}} / N_{\mathrm{pos}}^{\mathrm{tr}}$):
+\begin{equation}
+\mathcal{L}_{\mathrm{BCE}}(y, z) = -\Big[w_{\mathrm{pos}} y \log \sigma(z) + (1-y)\log(1-\sigma(z))\Big],
+\label{eq:bce}
+\end{equation}
+where $z$ is the output logit and $\sigma(\cdot)$ is the logistic sigmoid. Training-only augmentations comprise random horizontal/vertical flips, $\pm 25^\circ$ rotations, mild affine shifts/scales, and slight color jitter ($\le 0.10$).
+
+\subsection{Test-Time MC Dropout Uncertainty Decomposition}
+At inference time, BatchNorm layers remain strictly in evaluation mode while Dropout layers remain stochastically active across $T=50$ forward passes \cite{gal2016dropout}, yielding sample probabilities $p^{(t)}(y=1\mid x) = \sigma(z^{(t)})$. Because stochastic dropout resides solely within the classification head, caching the $1280$-dimensional encoder features once per image preserves exact variational sampling at minimal runtime cost. The predictive mean and standard deviation are:
+\begin{align}
+\bar{p}(y\mid x) &= \frac{1}{T}\sum_{t=1}^{T} p^{(t)}(y\mid x), \label{eq:mc_mean} \\
+\sigma_{\mathrm{MC}}(x) &= \sqrt{\frac{1}{T}\sum_{t=1}^{T}\big(p^{(t)}(y\mid x) - \bar{p}(y\mid x)\big)^2}. \label{eq:mc_std}
+\end{align}
+Following Shannon \cite{shannon1948entropy} and Kendall and Gal \cite{kendall2017uncertainties}, total predictive entropy $H[\bar{p}]$, aleatoric expected entropy $\mathbb{E}[H]$, and epistemic mutual information $I(y;\theta\mid x)$ are computed as:
+\begin{align}
+H[\bar{p}] &= -\sum_{c\in\{0,1\}} \bar{p}_c(x)\log \bar{p}_c(x), \label{eq:pred_ent} \\
+\mathbb{E}_{q(\theta)}[H] &= -\frac{1}{T}\sum_{t=1}^{T}\sum_{c\in\{0,1\}} p_c^{(t)}(x)\log p_c^{(t)}(x), \label{eq:exp_ent} \\
+I(y;\theta\mid x) &= H[\bar{p}] - \mathbb{E}_{q(\theta)}[H], \label{eq:mi}
+\end{align}
+where $\bar{p}_c(x)=\bar{p}(y=c\mid x)$ and $p_c^{(t)}(x)=p^{(t)}(y=c\mid x)$.
+We benchmark calibration via Negative Log-Likelihood (NLL), Brier score, and 15-bin Expected Calibration Error (ECE) \cite{guo2017calibration,tyralis2024review}:
+\begin{equation}
+\mathrm{ECE} = \sum_{m=1}^{15} \frac{|B_m|}{N}\big|\mathrm{acc}(B_m) - \mathrm{conf}(B_m)\big|.
+\label{eq:ece}
+\end{equation}
+
+\section{Experimental Setup}
+All experiments are executed in PyTorch with automatic mixed precision (FP16 forward pass, FP32 logit probability casting to prevent entropy underflow) using AdamW ($\mathrm{lr}=2\times 10^{-4}$, weight decay $10^{-4}$, cosine annealing over 12 epochs, batch size 48, early stopping patience 5 on validation ROC-AUC) across three random seeds ($\{42, 101, 2026\}$). Binary decision thresholds $\tau_{\mathrm{cls}}$ are selected strictly on the validation split by maximizing Youden's $J$ statistic. Unlike multi-backbone ensemble pipelines \cite{mohammed2026eg3pef,akilandasowmya2023skin} or specialized lightweight custom architectures \cite{tuncer2024lightweight,alwaisy2025skindeepnet}, we fix a single reproducible EfficientNet-B0 encoder across four factorial configurations: \textbf{Exp.~A} (Original + Deterministic), \textbf{Exp.~B} (DullRazor + Deterministic), \textbf{Exp.~C} (Original + MC Dropout), and \textbf{Exp.~D} (DullRazor + MC Dropout). Paired ROC-AUC differences are tested via DeLong's nonparametric test \cite{delong1988comparing}, paired bootstrap confidence intervals ($1{,}000$ resamples), and paired entropy shifts via two-sided Wilcoxon signed-rank tests.
+
+\section{Results and Discussion}
+\subsection{In-Distribution vs.\ External Domain Generalization}
+Table~\ref{tab:ablation} reports the 3-seed mean and standard deviation across all four factorial conditions on both the ID ISIC 2019 test set ($N=2{,}483$) and the strictly deduplicated external ISIC 2020 cohort ($N=2{,}927$). Figure~\ref{fig:dullrazor_grid} visualizes representative DullRazor preprocessing outcomes across natural hair strata, highlighting both effective filament removal and subtle pigment-network erosion.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/fig2_dullrazor_summary_grid.png}
+    \caption{Representative ISIC 2019 dataset summary grid comparing original dermoscopic images, extracted binary hair masks $\Omega_H$, and DullRazor inpainted outputs across hair-density strata, including pigment-network over-masking (\texttt{ISIC\_0000190}).}
+    \label{fig:dullrazor_grid}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{Controlled $2\times 2$ Factorial Classification and Calibration Results (Mean $\pm$ SD Across Seeds 42, 101, 2026)}
+\label{tab:ablation}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+\textbf{Regime} & \textbf{Configuration} & \textbf{ACC} & \textbf{Sens.} & \textbf{Spec.} & \textbf{F1} & \textbf{ROC-AUC} & \textbf{PR-AUC} & \textbf{NLL} & \textbf{ECE} \\
+\midrule
+\multirow{4}{*}{\shortstack[l]{ID Test\\ISIC 2019\\($N=2{,}483$)}}
+& Exp.\ A (Orig + Det) & $0.8033{\pm}0.032$ & $0.7936{\pm}0.046$ & $0.8054{\pm}0.048$ & $0.5834{\pm}0.025$ & $0.8920{\pm}0.007$ & $0.7052{\pm}0.011$ & $0.4150{\pm}0.008$ & $0.0593{\pm}0.021$ \\
+& Exp.\ B (DR + Det)   & $0.7679{\pm}0.022$ & $0.8388{\pm}0.029$ & $0.7531{\pm}0.032$ & $0.5553{\pm}0.014$ & $0.8896{\pm}0.006$ & $0.6968{\pm}0.014$ & $0.4562{\pm}0.023$ & $0.0818{\pm}0.011$ \\
+& Exp.\ C (Orig + MCD) & $\mathbf{0.8052{\pm}0.033}$ & $0.7905{\pm}0.050$ & $\mathbf{0.8083{\pm}0.050}$ & $\mathbf{0.5850{\pm}0.026}$ & $\mathbf{0.8921{\pm}0.007}$ & $\mathbf{0.7057{\pm}0.010}$ & $\mathbf{0.4132{\pm}0.008}$ & $\mathbf{0.0587{\pm}0.019}$ \\
+& Exp.\ D (DR + MCD)   & $0.7785{\pm}0.015$ & $\mathbf{0.8396{\pm}0.025}$ & $0.7658{\pm}0.022$ & $0.5667{\pm}0.015$ & $0.8896{\pm}0.006$ & $0.6970{\pm}0.013$ & $0.4529{\pm}0.022$ & $0.0800{\pm}0.014$ \\
+\midrule
+\multirow{4}{*}{\shortstack[l]{Ext.\ Shift\\ISIC 2020\\($N=2{,}927$)}}
+& Exp.\ A (Orig + Det) & $0.7891{\pm}0.028$ & $0.4839{\pm}0.043$ & $0.8630{\pm}0.037$ & $0.4732{\pm}0.037$ & $0.7206{\pm}0.032$ & $0.5109{\pm}0.048$ & $0.5349{\pm}0.010$ & $0.0616{\pm}0.009$ \\
+& Exp.\ B (DR + Det)   & $0.7686{\pm}0.061$ & $\mathbf{0.5651{\pm}0.066}$ & $0.8179{\pm}0.091$ & $0.4923{\pm}0.035$ & $0.7600{\pm}0.016$ & $0.5314{\pm}0.032$ & $0.5247{\pm}0.031$ & $0.0689{\pm}0.008$ \\
+& Exp.\ C (Orig + MCD) & $\mathbf{0.7905{\pm}0.030}$ & $0.4787{\pm}0.050$ & $\mathbf{0.8660{\pm}0.042}$ & $0.4722{\pm}0.036$ & $0.7208{\pm}0.032$ & $0.5115{\pm}0.048$ & $0.5310{\pm}0.011$ & $\mathbf{0.0598{\pm}0.007}$ \\
+& Exp.\ D (DR + MCD)   & $0.7807{\pm}0.034$ & $0.5423{\pm}0.037$ & $0.8384{\pm}0.049$ & $\mathbf{0.4928{\pm}0.030}$ & $\mathbf{0.7602{\pm}0.016}$ & $\mathbf{0.5320{\pm}0.032}$ & $\mathbf{0.5191{\pm}0.031}$ & $0.0665{\pm}0.011$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+Two empirical findings emerge directly from Table~\ref{tab:ablation}. First, \emph{in-distribution}, Original dermoscopic inputs (Exp.\ A/C) marginally outperform DullRazor (Exp.\ B/D) on ROC-AUC ($0.8921$ vs.\ $0.8896$) and ECE ($0.0587$ vs.\ $0.0800$), although DeLong differences vary across seeds (Seed~42: $\Delta=-0.0135, p=0.021$; Seed~101: $\Delta=-0.0043, p=0.374$; Seed~2026: $\Delta=+0.0102, p=0.122$). Notably, DullRazor consistently raises ID melanoma sensitivity from $79.05\%$ to $83.96\%$ ($+4.91\%$) at the expense of specificity ($80.83\%$ to $76.58\%$). Second, \emph{under external acquisition shift (ISIC 2020)}, the ranking reverses decisively: DullRazor + MC Dropout (Exp.\ D) improves ROC-AUC from $0.7208\pm 0.0320$ to $0.7602\pm 0.0164$ ($+3.94\%$), PR-AUC from $0.5115$ to $0.5320$, F1 from $0.4722$ to $0.4928$, sensitivity from $47.87\%$ to $54.23\%$, and Brier score from $0.1542$ to $0.1428$ ($-0.0114$), while cutting cross-seed ROC-AUC variance by $49\%$. Per-seed DeLong tests confirm statistically significant external ROC-AUC gains on Seed~42 ($\Delta=+0.0570, z=6.52, p=6.80\times 10^{-11}$; bootstrap $95\%$ CI $[+0.0410,+0.0728]$) and Seed~2026 ($\Delta=+0.0528, z=5.03, p=4.85\times 10^{-7}$), with a positive trend on Seed~101 ($\Delta=+0.0083, p=0.219$). Suppressing center-specific hair and ruler textures prevents shortcut memorization of ISIC~2019 acquisition artifacts, thereby promoting domain-invariant melanoma cues.
+
+Across both branches, enabling Test-Time MC Dropout ($T=50$) yields consistent calibration improvements over deterministic inference: NLL improves from $0.4150\rightarrow 0.4132$ (ID Original), $0.4562\rightarrow 0.4529$ (ID DullRazor), $0.5349\rightarrow 0.5310$ (Ext Original), and $0.5247\rightarrow 0.5191$ (Ext DullRazor), accompanied by lower Brier scores in all four regimes.
+
+\subsection{Out-of-Distribution Detection and Regime Separation}
+Table~\ref{tab:ood_hair} contrasts OOD separability across external acquisition shift (ISIC~2020) and semantic OOD (CIFAR-10), illustrated visually in Fig.~\ref{fig:ood_uncertainty}. On semantic OOD inputs, deterministic $1-\mathrm{MSP}$ achieves only $0.6319\pm 0.0497$ AUROC (Original) and $0.6514\pm 0.1438$ (DullRazor). By isolating model-parameter disagreement, epistemic mutual information $I(y;\theta\mid x)$ elevates semantic OOD AUROC to $0.7806\pm 0.0515$ (Original; AUPR $0.3532\rightarrow 0.5777$) and $0.7901\pm 0.1746$ (DullRazor; AUPR $0.3824\rightarrow 0.6677$, FPR95 reduced from $64.96\%$ to $52.18\%$). By contrast, all uncertainty scores yield near-chance AUROC ($0.55\text{--}0.58$) when separating ISIC~2019 from external ISIC~2020, empirically validating our distinction between \emph{near-OOD dermoscopic acquisition shift} (where features share dermatoscopic skin manifolds) and \emph{far-OOD semantic shift}.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.96\textwidth]{figures/fig3_uncertainty_and_ood.png}
+    \caption{Uncertainty and OOD distributions (DullRazor + MC Dropout, Seed~42): total predictive entropy $H[\bar{p}]$ spikes sharply on ID misclassifications, epistemic mutual information $I(y;\theta\mid x)$ separates CIFAR-10 semantic OOD from ID predictions, and epistemic MI outperforms deterministic $1-\mathrm{MSP}$ on semantic OOD ROC.}
+    \label{fig:ood_uncertainty}
+\end{figure*}
+
+\begin{table*}[t]
+\centering
+\caption{OOD Detection Performance (3-Seed Mean $\pm$ SD) and Hair-Density Stratum Breakdown (Seed 42)}
+\label{tab:ood_hair}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lllcccc@{}}
+\toprule
+\multicolumn{7}{c}{\textbf{Part A: Multi-Regime OOD Detection (ID ISIC 2019 vs.\ External Shift / Semantic OOD)}} \\
+\midrule
+\textbf{OOD Regime} & \textbf{Preprocessing} & \textbf{Uncertainty Score} & \textbf{AUROC} $\uparrow$ & \textbf{AUPR} $\uparrow$ & \textbf{FPR95} $\downarrow$ & \textbf{ID / OOD Mean} \\
+\midrule
+Ext.\ ISIC 2020 Shift & Original  & Det.\ $1-\mathrm{MSP}$ & $0.5792{\pm}0.044$ & $0.5921{\pm}0.034$ & $0.8696{\pm}0.025$ & $0.133 / 0.166$ \\
+Ext.\ ISIC 2020 Shift & Original  & MC Mutual Info         & $0.5540{\pm}0.037$ & $0.5578{\pm}0.022$ & $0.8719{\pm}0.027$ & $0.0017 / 0.0019$ \\
+Ext.\ ISIC 2020 Shift & DullRazor & Det.\ $1-\mathrm{MSP}$ & $0.5637{\pm}0.019$ & $0.5767{\pm}0.022$ & $0.8884{\pm}0.009$ & $0.111 / 0.130$ \\
+Ext.\ ISIC 2020 Shift & DullRazor & MC Mutual Info         & $0.5518{\pm}0.007$ & $0.5555{\pm}0.009$ & $0.8871{\pm}0.011$ & $0.0018 / 0.0019$ \\
+Semantic CIFAR-10     & Original  & Det.\ $1-\mathrm{MSP}$ & $0.6319{\pm}0.050$ & $0.3532{\pm}0.036$ & $0.6975{\pm}0.049$ & $0.133 / 0.177$ \\
+Semantic CIFAR-10     & Original  & \textbf{MC Mutual Info}& $\mathbf{0.7806{\pm}0.052}$ & $\mathbf{0.5777{\pm}0.097}$ & $\mathbf{0.6334{\pm}0.081}$ & $0.0017 / 0.0035$ \\
+Semantic CIFAR-10     & DullRazor & Det.\ $1-\mathrm{MSP}$ & $0.6514{\pm}0.144$ & $0.3824{\pm}0.125$ & $0.6496{\pm}0.220$ & $0.111 / 0.169$ \\
+Semantic CIFAR-10     & DullRazor & \textbf{MC Mutual Info}& $\mathbf{0.7901{\pm}0.175}$ & $\mathbf{0.6677{\pm}0.282}$ & $\mathbf{0.5218{\pm}0.433}$ & $0.0018 / 0.0074$ \\
+\midrule
+\multicolumn{7}{c}{\textbf{Part B: Natural Hair-Density Stratum Breakdown on ID Test Set (Seed 42, $N=2{,}483$)}} \\
+\midrule
+\textbf{Hair Stratum} & \textbf{Model} & \textbf{$N$ Images} & \textbf{ROC-AUC} & \textbf{Sensitivity} & \textbf{F1} & \textbf{Mean Entropy $H[\bar{p}]$} \\
+\midrule
+Low ($\rho_H < 1.5\%$)       & Orig / DR + MCD & $1{,}277$ & $0.8618 / 0.8505$ & $0.5547 / \mathbf{0.7080}$ & $0.4380 / 0.4321$ & $0.2409 / 0.2495$ \\
+Moderate ($1.5\text{--}4\%$) & Orig / DR + MCD & $661$     & $0.8948 / \mathbf{0.8993}$ & $0.8289 / \mathbf{0.8816}$ & $0.6702 / 0.6336$ & $0.2949 / 0.2952$ \\
+Heavy ($\rho_H \ge 4.0\%$)   & Orig / DR + MCD & $545$     & $\mathbf{0.9245} / 0.8919$ & $0.8705 / 0.8417$ & $0.7202 / 0.6500$ & $0.2664 / \mathbf{0.2403}^*$ \\
+\bottomrule
+\multicolumn{7}{l}{\footnotesize $^*$Two-sided paired Wilcoxon signed-rank test on heavy-hair predictive entropy: $p = 4.37\times 10^{-4}$ ($\text{median }\Delta = -0.0048$ nats).}
+\end{tabular}
+\end{table*}
+
+\section{Ablation Study}
+\subsection{Natural Hair Strata and Synthetic Hair Stress Test}
+As detailed in Part~B of Table~\ref{tab:ood_hair}, DullRazor significantly reduces predictive entropy on heavy-hair lesions ($\rho_H \ge 4.0\%$, $N=545$: $0.2664 \rightarrow 0.2403$\,nats, Wilcoxon $p=4.37\times 10^{-4}$), whereas across the full ID cohort ($N=2{,}483$) entropy differences are non-significant ($p=0.176$). Under controlled synthetic hair overlays on $200$ clean ID lesions, increasing occlusion from $0 \rightarrow 10 \rightarrow 25 \rightarrow 50$ dark Bezier filaments degrades both pipelines at extreme density ($50$ hairs): Original+MCD drops from ROC-AUC $0.9114$ ($25$ hairs) to $0.8678$ ($50$ hairs) with sensitivity collapsing from $0.476$ ($0$ hairs) to $0.286$, whereas DullRazor+MCD retains higher recall ($0.381$ vs.\ $0.286$) despite lower ROC-AUC ($0.8223$) caused by dense Telea inpainting blurring fine lesion pigmentation.
+
+\subsection{MC Dropout Sampling Budget ($T$) and Subtype Audit}
+Evaluating $T \in \{10, 30, 50, 100\}$ on ISIC 2019 ID test ($N=2{,}483$, Seed~42 DullRazor) shows stable ROC-AUC ($0.8855, 0.8847, 0.8849, 0.8850$) while mutual information stabilizes by $T=50$ ($0.00182 \rightarrow 0.00197 \rightarrow 0.00199 \rightarrow 0.00202$\,nats). Crucially, caching the deterministic EfficientNet-B0 encoder representation keeps total inference latency at $3.73$\,ms/image ($T=10$) and $3.90$\,ms/image ($T=50$, $9.68$\,s total), avoiding the $T$-fold backbone bottleneck noted by Mohammed and Hassan \cite{mohammed2026eg3pef}. Furthermore, stratifying epistemic mutual information across all eight ISIC~2019 clinical subtypes confirms clinically meaningful uncertainty ordering: common categories (\texttt{NV}: $0.00182$, \texttt{BCC}: $0.00183$, \texttt{MEL}: $0.00203$) exhibit lower epistemic uncertainty than rare or diagnostically ambiguous non-melanoma subtypes (\texttt{SCC}: $0.00310$, \texttt{VASC}: $0.00465$).
+
+\section{Explainability and Uncertainty Analysis}
+Figure~\ref{fig:gradcam} presents paired Grad-CAM \cite{selvaraju2017gradcam} attribution maps on ISIC 2019 test lesions spanning heavy hair, moderate hair, and borderline cases. On heavily occluded benign nevus \texttt{ISIC\_0000042\_downsampled} ($9.5\%$ hair fraction), thick intersecting filaments distract the unfiltered classifier ($p_{\mathrm{orig}}=0.292$), whereas DullRazor restores clean skin texture and focuses saliency strictly inside the central pigmented body ($p_{\mathrm{DR}}=0.020$). Conversely, on faint borderline melanoma \texttt{ISIC\_0000046\_downsampled}, unfiltered Grad-CAM highlights peripheral background artifacts alongside the upper-left rim, whereas DullRazor centers attention within the lesion interior ($p_{\mathrm{DR}}=0.630$). At the same time, inspection of over-masked cases such as \texttt{ISIC\_0000190} in Fig.~\ref{fig:dullrazor_grid} explains why classical black-hat morphology can slightly attenuate fine atypical pigment networks in-distribution, reinforcing the value of coupling visual saliency audits \cite{alrabai2025xai,ashfaq2025skinsight} with predictive uncertainty.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.92\textwidth]{figures/fig4_gradcam_comparison.png}
+    \caption{Comparative Grad-CAM saliency maps between Original and DullRazor models across representative ISIC 2019 test lesions, illustrating hair-distraction suppression on occluded benign nevus \texttt{ISIC\_0000042\_downsampled} and intra-lesion focus shifts.}
+    \label{fig:gradcam}
+\end{figure*}
+
+\section{Limitations}
+First, to preserve causal interpretability under a single 4\,GB GPU budget, we evaluated one CNN architecture (EfficientNet-B0) rather than transformer backbones or multi-model ensembles \cite{mahin2026vit,kumar2026dinov2}. Second, placing MC Dropout strictly in the classification head enables sub-$4$\,ms/image inference via feature caching but models epistemic uncertainty over penultimate features rather than early convolutional filters. Third, classical morphological DullRazor cannot distinguish ultra-fine linear streaks from thin body hairs with perfect fidelity, motivating future evaluation of learned hair-inpainting restoration \cite{jutte2024synthetic,hammouda2026hair}. Fourth, binary mapping (\texttt{MEL} vs.\ pooled non-melanoma) omits clinical risk stratification among non-melanoma malignancies (\texttt{BCC}/\texttt{SCC}).
+
+\section{Conclusion and Future Work}
+This study presented a controlled $2\times 2$ factorial evaluation of DullRazor morphological hair removal and Test-Time MC Dropout uncertainty estimation across in-distribution lesions, natural/synthetic hair occlusion, strictly deduplicated ISIC 2019$\rightarrow$ISIC 2020 acquisition shifts, and CIFAR-10 semantic OOD inputs. Across three random seeds, we demonstrate an important ID--OOD dichotomy: while morphological hair removal offers modest sensitivity gains ($+4.91\%$) alongside a slight ID ROC-AUC trade-off ($0.8896$ vs.\ $0.8921$), it yields substantial cross-dataset generalization gains under external ISIC 2020 acquisition shift ($+3.94\%$ mean ROC-AUC, $p=6.80\times 10^{-11}$ on Seed~42 and $p=4.85\times 10^{-7}$ on Seed~2026, with $49\%$ lower seed variance) and significantly lowers predictive entropy on heavy-hair lesions ($p=4.37\times 10^{-4}$). Furthermore, epistemic mutual information outperforms deterministic confidence baselines for semantic OOD detection ($0.78\text{--}0.79$ vs.\ $0.63\text{--}0.65$ AUROC). Future work will integrate deep restoration networks \cite{hammouda2026hair} with post-hoc temperature scaling and conformal triage thresholds \cite{fayyad2024conformal} under multi-center clinical shift.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

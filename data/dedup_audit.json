@@ -1,0 +1,14 @@
+{
+  "isic2020_total": 33126,
+  "dropped_internal_duplicates": 425,
+  "dropped_isic_id_overlap_2019": 0,
+  "dropped_lesion_id_overlap_2019": 0,
+  "isic2020_dedup_remaining": 32701,
+  "unique_patients": 2056,
+  "melanoma_count": 581,
+  "non_melanoma_count": 32120,
+  "exact_dhash_collisions_dropped": 54,
+  "final_eval_cohort_total": 2927,
+  "final_eval_cohort_melanoma": 571,
+  "final_eval_cohort_non_melanoma": 2356
+}

@@ -1,0 +1,11 @@
+{
+  "run_name": "resnet50_original_seed42",
+  "backbone": "resnet50",
+  "preprocessing": "original",
+  "seed": 42,
+  "best_epoch": 1,
+  "best_val_auc": 0.859696747713866,
+  "val_threshold": 0.605,
+  "elapsed_min": 9.69,
+  "checkpoint": "weights\\resnet50_original_seed42.pt"
+}

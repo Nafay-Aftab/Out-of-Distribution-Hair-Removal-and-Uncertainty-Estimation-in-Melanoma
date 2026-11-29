@@ -1,0 +1,11 @@
+{
+  "run_name": "efficientnet_b0_original_seed2026",
+  "backbone": "efficientnet_b0",
+  "preprocessing": "original",
+  "seed": 2026,
+  "best_epoch": 3,
+  "best_val_auc": 0.8792978557600527,
+  "val_threshold": 0.44499999999999995,
+  "elapsed_min": 44.36,
+  "checkpoint": "weights\\efficientnet_b0_original_seed2026.pt"
+}

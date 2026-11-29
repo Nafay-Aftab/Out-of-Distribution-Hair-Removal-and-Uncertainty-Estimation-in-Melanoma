@@ -1,0 +1,891 @@
+[
+  {
+    "doi": "10.1016/j.rineng.2026.111988",
+    "year": 2026,
+    "title": "Uncertainty-aware skin cancer classification using entropy-guided multi-phase ensemble learning",
+    "authors": [
+      "Ahmed Jameel Mohammed",
+      "Masoud Muhammed Hassan"
+    ],
+    "venue": "Results in Engineering",
+    "type": "article",
+    "volume": "32",
+    "issue": null,
+    "first_page": "111988",
+    "last_page": "111988",
+    "abstract": "Reliable skin cancer detection from dermoscopic images is essential for early diagnosis and improved clinical outcomes. Although deep learning models perform strongly on benchmark datasets, most approaches apply a uniform classifier to all samples and treat uncertainty as a post-hoc measure rather than integrating it into the decision process. We propose an Entropy-Guided Three-Phase Ensemble Framework (EG-3PEF) that embeds uncertainty into classification. A base model estimates predictive entropy and routes each sample, via a validation-derived median entropy threshold, to a Certain phase (L2) for high-confidence cases or an Uncertain phase (L3) for ambiguous cases. High-confidence samples are classified using the proposed Entropy-Filtered Soft Voting (EFSV) strategy, which selects the most confident models per sample, whereas ambiguous cases use a more expressive ensemble. Targeted MixUp–CutMix augmentation is applied only to high-entropy training samples to strengthen decision-boundary learning without altering the global distribution, and uncertainty is further quantified using Monte Carlo Dropout (T = 100). The framework is evaluated on two independent dermoscopic datasets, IS"
+  },
+  {
+    "doi": "10.1038/s41746-026-03293-y",
+    "year": 2026,
+    "title": "Multi-criterion uncertainty estimation improves skin cancer distribution shift detection and malignancy prediction",
+    "authors": [
+      "W. Max Schreyer",
+      "Ravi Samatham",
+      "Elizabeth Berry",
+      "Reid F. Thompson"
+    ],
+    "venue": "npj Digital Medicine",
+    "type": "article",
+    "volume": null,
+    "issue": null,
+    "first_page": null,
+    "last_page": null,
+    "abstract": "Accessible imaging technologies and stronger machine learning (ML) architectures have spurred a race to develop models to complete dermatological tasks like automated skin cancer diagnosis. However, models with high performance on benchmark datasets deteriorate when challenged with data from disparate clinical sources. Generalization gaps stem from high variability in skin lesion images from capture angle, imaging technology, and patient phenotype, among other factors, impeding the safe application of ML models. We apply a novel multi-criterion uncertainty-estimation approach to detect out-of-distribution skin lesion images from five publicly available datasets across seven countries. Using our method, Supervised Autoencoders for Generalization Estimates (SAGE), we quantify likeness of images from patients in Argentina, Brazil, Austria, North Macedonia, Turkey, Australia, and the United States to the popular HAM10000 benchmarking dataset and identify problematic image artifacts affecting the reliability of predictions in a pre-clinical setting. We show how filtering images based on SAGE score can improve the performance of a separate malignancy prediction model. We benchmark SAGE a"
+  },
+  {
+    "doi": "10.1038/s41598-026-44545-x",
+    "year": 2026,
+    "title": "Hair and artifact removal in dermoscopic images using deep learning for enhanced skin cancer detection",
+    "authors": [
+      "Nadia Ghezaiel Hammouda",
+      "Mohamed A. Wahby Shalaby",
+      "Raed H.C. Alfilh",
+      "Narinderjit Singh Sawaran Singh"
+    ],
+    "venue": "Scientific Reports",
+    "type": "article",
+    "volume": "16",
+    "issue": "1",
+    "first_page": "14452",
+    "last_page": null,
+    "abstract": "The timely identification of melanoma and other cutaneous malignancies is fundamentally reliant on the acquisition of high-caliber dermoscopic images. However, factors such as hair interference, reflections, and various illumination artifacts frequently obscure essential characteristics of lesions, thereby impeding both clinical evaluations and automated diagnostic processes. This research introduces an innovative deep learning framework based on U-Net architecture, meticulously designed for the effective removal of hair and artifacts from dermoscopic images while ensuring the preservation of intricate lesion attributes, including pigmentary networks and irregular edges. The model underwent training predominantly on the HAM10000 dataset, which comprises 10,015 images sourced from multiple origins, and was rigorously validated on separate portions of both the HAM10000 dataset and the ISIC 2018 dataset. The training employed a hybrid loss function of Dice and Binary Cross-Entropy, alongside extensive data augmentation techniques and meticulous artifact mask creation. Quantitative assessments reveal significant improvements in image quality: Peak Signal-to-Noise Ratio (PSNR) increased"
+  },
+  {
+    "doi": "10.3389/fbioe.2026.1859844",
+    "year": 2026,
+    "title": "Vision transformer-based uncertainty quantification for triaging skin lesions: a probabilistic framework for automated biopsy recommendation",
+    "authors": [
+      "Jafaridarabjerdi Mahin",
+      "Lin Li"
+    ],
+    "venue": "Frontiers in Bioengineering and Biotechnology",
+    "type": "article",
+    "volume": "14",
+    "issue": null,
+    "first_page": "1859844",
+    "last_page": "1859844",
+    "abstract": "Introduction: Automated skin lesion detection systems based on deep learning have been found to have significant potential in melanoma triage, but have not been widely used in clinical practice because they use visual features to make predictions (without patient history) and make definitive predictions with false overconfidence. This paper introduces a new probabilistic model, Evidential Deep Learning and Vision Transformer architecture, that produces safer biopsy suggestions through uncertainty quantification. Methods: The model was trained and tested using the ISIC composite database (10,010 records). The hierarchical Swin Transformer architecture is utilized in the proposed framework to extract complex features of the dermoscopic images. To combine multimodal data, a cross-attention system is trained, which learns the fine-grained correlations between visual features and patient clinical data (age, gender and lesion location). Lastly, the system, with the Dirichlet distribution in the decision layer, not only predicts the need to order a biopsy, but also produces a quantifiable uncertainty estimate that can be used to refer suspicious and out-of-distribution cases to a speciali"
+  },
+  {
+    "doi": "10.1007/s10791-026-10748-z",
+    "year": 2026,
+    "title": "Trustworthy DINOv2-based skin lesion classification with uncertainty quantification and robust learning from limited medical images",
+    "authors": [
+      "Gaurav Kumar",
+      "Shikha Sharma",
+      "Vijay Prakash Sharma"
+    ],
+    "venue": "Discover Computing",
+    "type": "article",
+    "volume": "29",
+    "issue": "1",
+    "first_page": "881",
+    "last_page": null,
+    "abstract": "Developing reliable automated medical image classification systems remains challenging because annotated medical datasets are often limited, lesion categories are highly imbalanced, and high-confidence errors can occur even when conventional classification performance is strong. This study presents a reliability-oriented skin lesion classification framework based on pretrained DINOv2 representations, Multi-Head Self-Attention (MHSA) feature refinement, a lightweight multilayer perceptron classifier, and uncertainty-aware inference. DINOv2 is used as a pretrained visual backbone, while the downstream classification components are trained in a supervised manner on a lesion-disjoint partition of the HAM10000 dataset. Monte Carlo Dropout is employed during inference to quantify predictive uncertainty and support selective prediction, while post-hoc temperature scaling is used for probability calibration. On the fixed 992-image test set, the representative DINOv2 + MHSA configuration achieved an accuracy of 82.96%, weighted F1-score of 0.8342, macro F1-score of 0.7502, macro AUC of 0.9601, and weighted AUC of 0.9551. Comparisons with ImageNet-pretrained ViT-B/16, Swin-Tiny, and Efficien"
+  },
+  {
+    "doi": "10.1016/j.ibmed.2026.100474",
+    "year": 2026,
+    "title": "Robust dermatological image analysis via multitask learning on heterogeneous datasets",
+    "authors": [
+      "Ignazio Gallo",
+      "Mattia Gatti",
+      "Leonardo Sgroi",
+      "Silvia Corchs"
+    ],
+    "venue": "Intelligence-Based Medicine",
+    "type": "article",
+    "volume": "15",
+    "issue": null,
+    "first_page": "100474",
+    "last_page": "100474",
+    "abstract": "Deep learning has substantially advanced dermatological image analysis, but most methods remain tied to single datasets, annotation types, or narrowly defined tasks, limiting their ability to generalize across real clinical variability. This work proposes a unified cross-dataset multitask learning (MTL) framework for skin lesion analysis that jointly integrates classification and segmentation tasks from heterogeneous dermatoscopic and clinical image datasets. The model uses a shared Swin Transformer backbone with task-specific heads, treating each dataset-task pair as a distinct but related objective, thereby allowing datasets with different label structures and annotation types to be trained within the same architecture. To stabilize joint optimization, a dynamic loss orchestration (DLO) mechanism is introduced to adaptively regulate task contributions according to training behavior, reducing task-specific overfitting and encouraging more transferable feature representations. Experiments across multiple public dermatology datasets show that multi-dataset training improves performance across the evaluated benchmarks over single-task configurations. The proposed framework achieves 8"
+  },
+  {
+    "doi": "10.1038/s41598-026-72311-6",
+    "year": 2026,
+    "title": "DermFusion: an uncertainty-aware cross-attention CNN–Transformer framework for multi-task skin lesion classification and segmentation",
+    "authors": [
+      "Yogesh",
+      "Karan Singh",
+      "Ashok Kumar Yadav",
+      "Tayyab Khan",
+      "Abedalmuhdi Almomany"
+    ],
+    "venue": "Scientific Reports",
+    "type": "article",
+    "volume": null,
+    "issue": null,
+    "first_page": null,
+    "last_page": null,
+    "abstract": "Melanoma is the deadliest form of skin cancer, yet early-stage disease is nearly always curable, making accurate automated detection a high-value clinical target. State-of-the-art deep-learning systems for dermoscopy analysis typically treat classification and segmentation as separate tasks and produce insufficient confidence scores, potentially limiting their safe deployment. We proposed DermFusion , which integrates both within a single ResNet-50+CBAM/ViT-B/16 dual-backbone network connected by a bidirectional cross-attention fusion layer. A U-Net decoder with Focal-Tversky deep supervision handles boundary prediction, while a Monte Carlo dropout head quantifies predictive uncertainty. Post-hoc temperature scaling calibrates model confidence, ensuring predicted probabilities better match actual accuracy. On the HAM10000 dataset, DermFusion achieves 87.82% accuracy, 0.9799 ROC-AUC, 0.9359 Dice, and 91.2% melanoma sensitivity. Calibration improves significantly, with the expected calibration error decreasing from 0.4395 to 0.1575, representing a 64.1% relative reduction. It has been observed that when an uncertainty-based referral threshold applies, 68% of cases classified autonomo"
+  },
+  {
+    "doi": "10.1016/j.array.2026.100797",
+    "year": 2026,
+    "title": "AI-driven dermatological diagnostics: A systematic review of machine and deep learning methods for skin disease classification",
+    "authors": [
+      "Bodoor H.S. Aljohani",
+      "Wael M. S. Yafooz",
+      "Abdullah Alsaeedi"
+    ],
+    "venue": "Array",
+    "type": "review",
+    "volume": "30",
+    "issue": null,
+    "first_page": "100797",
+    "last_page": "100797",
+    "abstract": "Skin diseases are some of the most common medical conditions worldwide, ranging from mild disorders to life-threatening cancers. Their accurate diagnosis remains challenging because of high visual variability and overlapping clinical symptoms. This systematic review, covering studies published between 2018 and 2025, evaluates computer vision, machine learning (ML), deep learning (DL), transfer learning, and hybrid approaches for dermatological disease classification. It specifically focuses on image-based (single-modal) artificial intelligence systems for dermatological diagnosis. Studies that primarily relied on textual clinical notes, electronic health records, or multimodal fusion of imaging and non-imaging data were outside the scope of this review. A total of 84 peer-reviewed studies were analyzed, with focus on datasets, model architectures, validation techniques, and reported outcomes. The review followed PRISMA guidelines and involved systematic searches across several major scientific databases. Studies were screened, assessed for quality, and systematically synthesized. The findings highlight the prevalence of convolutional neural networks (CNNs). Lightweight architecture"
+  },
+  {
+    "doi": "10.1016/j.bspc.2026.109589",
+    "year": 2026,
+    "title": "Exploring the challenge and value of deep learning in automated skin disease diagnosis",
+    "authors": [
+      "Runhao Liu",
+      "Ziming Chen",
+      "Guangzhen Yao",
+      "Peng ZHANG"
+    ],
+    "venue": "Biomedical Signal Processing and Control",
+    "type": "article",
+    "volume": "117",
+    "issue": null,
+    "first_page": "109589",
+    "last_page": "109589",
+    "abstract": "Skin cancer is one of the most prevalent and deadly forms of cancer worldwide, highlighting the critical importance of early detection and diagnosis in improving patient outcomes. Deep learning (DL) has shown significant promise in enhancing the accuracy and efficiency of automated skin disease diagnosis, particularly in detecting and classifying skin lesions. However, several challenges remain for DL-based skin cancer diagnosis, including complex features, image noise, intra-class variation, inter-class similarity, and data imbalance. This review synthesizes recent research and discusses innovative approaches to address these challenges, such as data augmentation, hybrid models, and feature fusion. Furthermore, the review highlights the integration of DL models into clinical workflows, offering insights into the potential of deep learning to revolutionize skin disease diagnosis and improve clinical decision-making. This review uniquely integrates a PRISMA-based methodology with a challenge-oriented taxonomy, providing a systematic and transparent synthesis of recent deep learning advances for skin disease diagnosis. It further highlights emerging directions such as hybrid CNN-Tran"
+  },
+  {
+    "doi": "10.1016/j.compbiomed.2024.109335",
+    "year": 2024,
+    "title": "Influence of hair presence on dermoscopic image analysis by AI in skin lesion diagnosis",
+    "authors": [
+      "Zheng Wang",
+      "Xue Na Yang",
+      "Haonan Xi",
+      "Xinyu Tan",
+      "Kaibin Lin",
+      "Chong Wang",
+      "Jianglin Zhang"
+    ],
+    "venue": "Computers in Biology and Medicine",
+    "type": "article",
+    "volume": "183",
+    "issue": null,
+    "first_page": "109335",
+    "last_page": "109335",
+    "abstract": ""
+  },
+  {
+    "doi": "10.1117/1.jbo.29.11.116003",
+    "year": 2024,
+    "title": "Advancing dermoscopy through a synthetic hair benchmark dataset and deep learning-based hair removal",
+    "authors": [
+      "Lennart Jütte",
+      "Harshkumar Patel",
+      "Bernhard Roth"
+    ],
+    "venue": "Journal of Biomedical Optics",
+    "type": "article",
+    "volume": "29",
+    "issue": "11",
+    "first_page": "1",
+    "last_page": "17",
+    "abstract": "Significance: Early detection of melanoma is crucial for improving patient outcomes, and dermoscopy is a critical tool for this purpose. However, hair presence in dermoscopic images can obscure important features, complicating the diagnostic process. Enhancing image clarity by removing hair without compromising lesion integrity can significantly aid dermatologists in accurate melanoma detection. Aim: We aim to develop a novel synthetic hair dermoscopic image dataset and a deep learning model specifically designed for hair removal in melanoma dermoscopy images. Approach: To address the challenge of hair in dermoscopic images, we created a comprehensive synthetic hair dataset that simulates various hair types and dimensions over melanoma lesions. We then designed a convolutional neural network (CNN)-based model that focuses on effective hair removal while preserving the integrity of the melanoma lesions. Results: The CNN-based model demonstrated significant improvements in the clarity and diagnostic utility of dermoscopic images. The enhanced images provided by our model offer a valuable tool for the dermatological community, aiding in more accurate and efficient melanoma detection. "
+  },
+  {
+    "doi": "10.1016/j.eij.2025.100844",
+    "year": 2025,
+    "title": "Hair removal and lesion segmentation of dermoscopic images for classification of skin cancer using deep neural networks",
+    "authors": [
+      "Aqib Shahzaib",
+      "Abdul Basit Siddiqui",
+      "Nadeem Anjum",
+      "Masood Ur Rehman",
+      "Naeem Ramzan"
+    ],
+    "venue": "Egyptian Informatics Journal",
+    "type": "article",
+    "volume": "32",
+    "issue": null,
+    "first_page": "100844",
+    "last_page": "100844",
+    "abstract": "Skin cancer is a prevalent health issue worldwide. Therefore, early detection through automated deep learning systems is crucial for saving lives. Hair presence in dermoscopic image presents diagnostic challenges by obscuring lesion features and complicating analysis due to variations in hair characteristics (density, color, and distribution), which can lead to diagnostic errors. In this work, a new and comprehensive approach is introduced to enhance the automatic classification of skin lesions. We propose an Efficient Hair Removal (EHR) technique that combines a Deep Residual U-Net with the TELEA inpainting algorithm, effectively eliminating hair artifacts from dermoscopic images. For precise lesion delineation, a Deep Residual U-Net model for skin lesion segmentation is also employed. The ISIC2019 dataset is used for skin lesion classification. Our approach progresses through five experimental stages, each building upon the previous. Starting with dataset balancing, which improved classification accuracy by 5%, we then applied our EHR framework, further boosting accuracy by 2.53%. The integration of skin lesion segmentation contributed to an additional 1.5% improvement. In the la"
+  },
+  {
+    "doi": "10.1016/j.media.2025.103556",
+    "year": 2025,
+    "title": "Evaluating medical AI systems in dermatology under uncertain ground truth",
+    "authors": [
+      "David Stutz",
+      "Ali Taylan Cemgil",
+      "Abhijit Guha Roy",
+      "Tatiana Matejovicova",
+      "Melih Barsbey",
+      "Patricia Strachan",
+      "Mike Schaekermann",
+      "Jan Freyberg",
+      "Rajeev Vijay Rikhye",
+      "Beverly Freeman",
+      "Javier Perez Matos",
+      "Umesh Telang",
+      "Dale R. Webster",
+      "Yuan Liu",
+      "Greg S. Corrado",
+      "Yossi Matias",
+      "Pushmeet Kohli",
+      "Yun Liu",
+      "Arnaud Doucet",
+      "Alan Karthikesalingam"
+    ],
+    "venue": "Medical Image Analysis",
+    "type": "article",
+    "volume": "103",
+    "issue": null,
+    "first_page": "103556",
+    "last_page": "103556",
+    "abstract": ""
+  },
+  {
+    "doi": "10.1016/j.ebiom.2025.105766",
+    "year": 2025,
+    "title": "Closing the AI generalisation gap by adjusting for dermatology condition distribution differences across clinical settings",
+    "authors": [
+      "Rajeev Vijay Rikhye",
+      "Aaron Loh",
+      "Grace Hong",
+      "Preeti Singh",
+      "Margaret A. Smith",
+      "Vijaytha Muralidharan",
+      "Doris Wong",
+      "Rory Sayres",
+      "Ayush Jain",
+      "Michelle Phung",
+      "Nicolas J. Betancourt",
+      "Bradley Fong",
+      "Rachna Sahasrabudhe",
+      "Khoban Nasim",
+      "Alec Eschholz",
+      "Basil Mustafa",
+      "Jan Freyberg",
+      "Terry Spitz",
+      "Yossi Matias",
+      "Greg S. Corrado",
+      "Katherine Chou",
+      "Dale R. Webster",
+      "Peggy Bui",
+      "Yuan Liu",
+      "Yun Liu",
+      "Justin Ko",
+      "Steven Lin"
+    ],
+    "venue": "EBioMedicine",
+    "type": "article",
+    "volume": "116",
+    "issue": null,
+    "first_page": "105766",
+    "last_page": "105766",
+    "abstract": "BACKGROUND: Generalisation of artificial intelligence (AI) models to a new setting is challenging. In this study, we seek to understand the robustness of a dermatology (AI) model and whether it generalises from telemedicine cases to a new setting including both patient-submitted photographs (\"PAT\") and clinician-taken photographs in-clinic (\"CLIN\"). METHODS: A retrospective cohort study involving 2500 cases previously unseen by the AI model, including both PAT and CLIN cases, from 22 clinics in the San Francisco Bay Area, spanning November 2015 to January 2021. The primary outcome measure for the AI model and dermatologists was the top-3 accuracy, defined as whether their top 3 differential diagnoses contained the top reference diagnosis from a panel of dermatologists per case. FINDINGS: The AI performed similarly between PAT and CLIN images (74% top-3 accuracy in CLIN vs. 71% in PAT), however, dermatologists were more accurate in PAT images (79% in CLIN vs. 87% in PAT). We demonstrate that demographic factors were not associated with AI or dermatologist errors; instead several categories of conditions were associated with AI model errors (p < 0.05). Resampling CLIN and PAT to matc"
+  },
+  {
+    "doi": "10.1038/s41598-025-05324-2",
+    "year": 2025,
+    "title": "Deep learning model for hair artifact removal and Mpox skin lesion analysis and detection",
+    "authors": [
+      "Edeh Michael Onyema",
+      "B. Gunapriya",
+      "Balasubramanian Prabhu Kavin",
+      "Mueen Uddin",
+      "Priyan Malarvizhi Kumar",
+      "Tehseen Mazhar",
+      "Mamoon Mohammed Ali Saeed"
+    ],
+    "venue": "Scientific Reports",
+    "type": "article",
+    "volume": "15",
+    "issue": "1",
+    "first_page": "21212",
+    "last_page": "21212",
+    "abstract": "Accurate identification of Mpox is essential for timely diagnosis and treatment. However, traditional image-based diagnostic methods often struggle with challenges such as body hair obscuring skin lesions and complicating accurate assessment. To address this, the study introduces a novel deep learning-based approach to enhance Mpox detection by integrating a hair removal process with an upgraded U-Net model. The research developed the \"Mpox Skin Lesion Dataset (MSLD)\" by combining images of skin lesions from Mpox, chickenpox, and measles. The proposed methodology includes a pre-processing step to effectively remove hair from dermoscopic images, improving the visibility of skin lesions. This is followed by applying an enhanced U-Net architecture, optimized for efficient feature extraction and segmentation, to detect and classify Mpox lesions accurately. Experimental evaluations indicate that the proposed approach significantly improves the accuracy of Mpox detection, surpassing the performance of existing models. The achieved accuracy, recall, and F1 scores for Mpox detection were 90%, 89%, and 86%, respectively. The proposed method offers a valuable tool for assisting physicians an"
+  },
+  {
+    "doi": "10.1016/j.compbiomed.2025.111193",
+    "year": 2025,
+    "title": "Temporal and dynamic Bayesian networks for prognosis and diagnosis in clinical settings: A scoping review",
+    "authors": [
+      "João Miguel Alves",
+      "Tiago Silva Martins",
+      "Susana Esteves",
+      "Cláudia Camila Dias",
+      "Pedro Pereira Rodrigues"
+    ],
+    "venue": "Computers in Biology and Medicine",
+    "type": "review",
+    "volume": "198",
+    "issue": "Pt A",
+    "first_page": "111193",
+    "last_page": "111193",
+    "abstract": "BACKGROUND: Temporal and dynamic Bayesian networks offer a promising approach for modeling temporal relationships within health data, allowing researchers to analyze how clinical variables evolve over time. METHODS: A scoping review was conducted to map the existing literature on the application of Bayesian networks for temporal modeling in a clinical context. A comprehensive search of five electronic databases (PubMed, Web of Science, Scopus, EBSCOhost, and DBLP) was conducted to identify studies utilizing temporal or dynamic Bayesian networks to model temporal relationships within a medical or clinical setting. RESULTS: Our search yielded 47 studies (0.44 %) from an initial pool of 10631 publications. Prognostic applications dominated the studies (74.5 %, n = 35), while diagnostic applications comprised 25.5 % (n = 12). Publication dates ranged from 2000 to 2023, with a recent surge from 2021 onwards (n = 18). Twelve medical specialties were represented, with oncology (n = 10), intensive care (n = 9), and cardiology (n = 7) being the most frequent. Standard Dynamic Bayesian Network (DBN) models were used in 72.3 % (n = 34) of the studies, with the remaining studies employing othe"
+  },
+  {
+    "doi": "10.1007/s10462-023-10698-8",
+    "year": 2024,
+    "title": "A review of predictive uncertainty estimation with machine learning",
+    "authors": [
+      "Hristos Tyralis",
+      "Georgia Papacharalampous"
+    ],
+    "venue": "Artificial Intelligence Review",
+    "type": "article",
+    "volume": "57",
+    "issue": "4",
+    "first_page": "94",
+    "last_page": null,
+    "abstract": "Predictions and forecasts of machine learning models should take the form of probability distributions, aiming to increase the quantity of information communicated to end users. Although applications of probabilistic prediction and forecasting with machine learning models in academia and industry are becoming more frequent, related concepts and methods have not been formalized and structured under a holistic view of the entire field. Here, we review the topic of predictive uncertainty estimation with machine learning algorithms, as well as the related metrics (consistent scoring functions and proper scoring rules) for assessing probabilistic predictions. The review covers a time period spanning from the introduction of early statistical (linear regression and time series models, based on Bayesian statistics or quantile regression) to recent machine learning algorithms (including generalized additive models for location, scale and shape, random forests, boosting and deep learning algorithms) that are more flexible by nature. The review of the progress in the field, expedites our understanding on how to develop new algorithms tailored to users’ needs, since the latest advancements ar"
+  },
+  {
+    "doi": "10.1016/j.bspc.2023.105306",
+    "year": 2023,
+    "title": "Skin cancer diagnosis: Leveraging deep hidden features and ensemble classifiers for early detection and classification",
+    "authors": [
+      "G. Akilandasowmya",
+      "G. Nirmaladevi",
+      "Su. Suganthi",
+      "A. Aishwariya"
+    ],
+    "venue": "Biomedical Signal Processing and Control",
+    "type": "article",
+    "volume": "88",
+    "issue": null,
+    "first_page": "105306",
+    "last_page": "105306",
+    "abstract": ""
+  },
+  {
+    "doi": "10.1016/j.asoc.2024.111794",
+    "year": 2024,
+    "title": "A lightweight deep convolutional neural network model for skin cancer image classification",
+    "authors": [
+      "Türker Tuncer",
+      "Prabal Datta Barua",
+      "Ilknur Tuncer",
+      "Şengül Doğan",
+      "U. Rajendra Acharya"
+    ],
+    "venue": "Applied Soft Computing",
+    "type": "article",
+    "volume": "162",
+    "issue": null,
+    "first_page": "111794",
+    "last_page": "111794",
+    "abstract": ""
+  },
+  {
+    "doi": "10.1038/s41598-025-15655-9",
+    "year": 2025,
+    "title": "A deep learning framework for automated early diagnosis and classification of skin cancer lesions in dermoscopy images",
+    "authors": [
+      "Alaa S. Al‐Waisy",
+      "Shumoos Al-Fahdawi",
+      "Mohammed Khalaf",
+      "Mazin Abed Mohammed",
+      "Bourair Al-Attar",
+      "Mohammed Nasser Al-Andoli"
+    ],
+    "venue": "Scientific Reports",
+    "type": "article",
+    "volume": "15",
+    "issue": "1",
+    "first_page": "31234",
+    "last_page": "31234",
+    "abstract": "Skin cancer is a significant global health concern, and accurate and timely diagnosis is crucial for successful treatment. However, manual diagnosis can be challenging due to the subtle visual differences between benign and malignant lesions. This study introduces Skin-DeepNet, a novel deep learning-based framework designed for the automated early diagnosis and classification of skin cancer lesions from dermoscopy images. Skin-DeepNet incorporates a two-step pre-processing stage to enhance image contrast, followed by robust skin lesion segmentation using Mask R-CNN and GrabCut algorithm to achieve near-perfect segmentation accuracy (IOU up to 99.93%). Then a dual-feature extraction strategy is performed using a combination of a pre-trained high-resolution network (HRNet) model and attention block, which serve as feature descriptors. A deep belief networks (DBN) model is then trained on their outputs to capture high-level discriminative features. Finally, robust decision fusion strategies are employed to integrate the predictions of the proposed models using boosting and stacking to enhance overall Skin-DeepNet's accuracy. The Skin-DeepNet's performance has been validated on two cha"
+  },
+  {
+    "doi": "10.1007/s13721-025-00554-w",
+    "year": 2025,
+    "title": "Explainable deep learning approaches for skin cancer diagnosis",
+    "authors": [
+      "Abdelkader Alrabai",
+      "Amira Echtioui",
+      "Fathi Kallel"
+    ],
+    "venue": "Network Modeling Analysis in Health Informatics and Bioinformatics",
+    "type": "article",
+    "volume": "14",
+    "issue": "1",
+    "first_page": "57",
+    "last_page": null,
+    "abstract": ""
+  },
+  {
+    "doi": "10.1109/access.2023.3243911",
+    "year": 2023,
+    "title": "EBAT: Enhanced Bidirectional and Autoregressive Transformers for Removing Hairs in Hairy Dermoscopic Images",
+    "authors": [
+      "Youngchan Lee",
+      "Wonsang You"
+    ],
+    "venue": "IEEE Access",
+    "type": "article",
+    "volume": "11",
+    "issue": null,
+    "first_page": "14225",
+    "last_page": "14235",
+    "abstract": "A great progress in deep learning technologies for skin cancer detection from dermoscopic images has been made for a decade. While its performance is vulnerable to a large amount of hairs densely covering the skin surface, the existing image processing methods frequently fail to remove hairs in hairy skin images. In this paper, we propose, as a deep learning approach to removing hairs, a generative image inpainting network where bidirectional autoregressive transformers (BATs) are employed to learn image features and are systematically integrated with convolutional neural networks (CNNs) in multiple spatial scales in order to reconstruct missing regions. Each patch split from a masked image is unfolded and processed through BATs, and re-folded to constitute diverse shapes of feature maps through kernel-based unfolding-folding operations. By introducing the multi-scale features extracted by collaborative learning of transformers and CNNs to the texture generator network, our method can effectively reconstruct minute details of local regions as well as global structure which might not be easily inferred from neighbor pixels in hairy skin images. Quantitative and qualitative evaluatio"
+  },
+  {
+    "doi": "10.1111/srt.13203",
+    "year": 2023,
+    "title": "SharpRazor: Automatic removal of hair and ruler marks from dermoscopy images",
+    "authors": [
+      "Reda Kasmi",
+      "Jason R. Hagerty",
+      "Reagan Young",
+      "Norsang Lama",
+      "Januka Nepal",
+      "Jessica Miinch",
+      "William V. Stoecker",
+      "Ronald Joe Stanley"
+    ],
+    "venue": "Skin Research and Technology",
+    "type": "article",
+    "volume": "29",
+    "issue": "4",
+    "first_page": "e13203",
+    "last_page": "e13203",
+    "abstract": "BACKGROUND: The removal of hair and ruler marks is critical in handcrafted image analysis of dermoscopic skin lesions. No other dermoscopic artifacts cause more problems in segmentation and structure detection. PURPOSE: The aim of the work is to detect both white and black hair, artifacts and finally inpaint correctly the image. METHOD: We introduce a new algorithm: SharpRazor, to detect hair and ruler marks and remove them from the image. Our multiple-filter approach detects hairs of varying widths within varying backgrounds, while avoiding detection of vessels and bubbles. The proposed algorithm utilizes grayscale plane modification, hair enhancement, segmentation using tri-directional gradients, and multiple filters for hair of varying widths. We develop an alternate entropy-based processing adaptive thresholding method. White or light-colored hair, and ruler marks are detected separately and added to the final hair mask. A classifier removes noise objects. Finally, a new technique of inpainting is presented, and this is utilized to remove the detected object from the lesion image. RESULTS: The proposed algorithm is tested on two datasets, and compares with seven existing method"
+  },
+  {
+    "doi": "10.1109/ACCESS.2022.3163384",
+    "year": 2022,
+    "title": "A Review on Bayesian Deep Learning in Healthcare: Applications and Challenges",
+    "authors": [
+      "Abdullah A. Abdullah",
+      "Masoud M. Hassan",
+      "Yaseen Taha Mustafa"
+    ],
+    "venue": "IEEE Access",
+    "type": "article",
+    "volume": "10",
+    "issue": null,
+    "first_page": "36538",
+    "last_page": "36562",
+    "abstract": "In the last decade, Deep Learning (DL) has revolutionized the use of artificial intelligence, and it has been deployed in different fields of healthcare applications such as image processing, natural language processing, and signal processing. DL models have also been intensely used in different tasks of healthcare such as disease diagnostics and treatments. Deep learning techniques have surpassed other machine learning algorithms and proved to be the ultimate tools for many state-of-the-art applications. Despite all that success, classical deep learning has limitations and their models tend to be very confident about their predicted decisions because it does not know when it makes mistake. For the healthcare field, this limitation can have a negative impact on models predictions since almost all decisions regarding patients and diseases are sensitive. Therefore, Bayesian deep learning (BDL) has been developed to overcome these limitations. Unlike classical DL, BDL uses probability distributions for the model parameters, which makes it possible to estimate the whole uncertainties associated with the predicted outputs. In this regard, BDL offers a rigorous framework to quantify all "
+  },
+  {
+    "doi": "10.1038/s41597-021-00815-z",
+    "year": 2021,
+    "title": "A patient-centric dataset of images and metadata for identifying melanomas using clinical context",
+    "authors": [
+      "Veronica M. Rotemberg",
+      "Nicholas R. Kurtansky",
+      "Brigid Betz‐Stablein",
+      "Liam J Caffery",
+      "Emmanouil Chousakos",
+      "Noel Codella",
+      "Marc Combalia",
+      "Stephen W. Dusza",
+      "Pascale Guitera",
+      "David A. Gutman",
+      "Allan C. Halpern",
+      "Brian Helba",
+      "Harald Kittler",
+      "Kıvanç Köse",
+      "Steve G. Langer",
+      "Konstantinos Lioprys",
+      "Josep Malvehy",
+      "Shenara Musthaq",
+      "Jabpani Nanda",
+      "Ofer Reiter",
+      "George Shih",
+      "Alexander Stratigos",
+      "Philipp Tschandl",
+      "Jochen Weber",
+      "H. Peter Soyer"
+    ],
+    "venue": "Scientific Data",
+    "type": "data-paper",
+    "volume": "8",
+    "issue": "1",
+    "first_page": "34",
+    "last_page": "34",
+    "abstract": "Prior skin image datasets have not addressed patient-level information obtained from multiple skin lesions from the same patient. Though artificial intelligence classification algorithms have achieved expert-level performance in controlled studies examining single images, in practice dermatologists base their judgment holistically from multiple lesions on the same patient. The 2020 SIIM-ISIC Melanoma Classification challenge dataset described herein was constructed to address this discrepancy between prior challenges and clinical practice, providing for each image in the dataset an identifier allowing lesions from the same patient to be mapped to one another. This patient-level contextual information is frequently used by clinicians to diagnose melanoma and is especially useful in ruling out false positives in patients with many atypical nevi. The dataset represents 2,056 patients (20.8% with at least one melanoma, 79.2% with zero melanomas) from three continents with an average of 16 lesions per patient, consisting of 33,126 dermoscopic images and 584 (1.8%) histopathologically confirmed melanomas compared with benign melanoma mimickers."
+  },
+  {
+    "doi": "10.1007/s10994-021-05946-3",
+    "year": 2021,
+    "title": "Aleatoric and epistemic uncertainty in machine learning: an introduction to concepts and methods",
+    "authors": [
+      "Eyke Hüllermeier",
+      "Willem Waegeman"
+    ],
+    "venue": "Machine Learning",
+    "type": "article",
+    "volume": "110",
+    "issue": "3",
+    "first_page": "457",
+    "last_page": "506",
+    "abstract": "The notion of uncertainty is of major importance in machine learning and constitutes a key element of machine learning methodology. In line with the statistical tradition, uncertainty has long been perceived as almost synonymous with standard probability and probabilistic predictions. Yet, due to the steadily increasing relevance of machine learning for practical applications and related issues such as safety requirements, new problems and challenges have recently been identified by machine learning scholars, and these problems may call for new methodological developments. In particular, this includes the importance of distinguishing between (at least) two different types of uncertainty, often referred to as aleatoric and epistemic. In this paper, we provide an introduction to the topic of uncertainty in machine learning as well as an overview of attempts so far at handling uncertainty in general and formalizing this distinction in particular."
+  },
+  {
+    "doi": "10.1038/sdata.2018.161",
+    "year": 2018,
+    "title": "The HAM10000 dataset, a large collection of multi-source dermatoscopic images of common pigmented skin lesions",
+    "authors": [
+      "Philipp Tschandl",
+      "Cliff O. Rosendahl",
+      "Harald Kittler"
+    ],
+    "venue": "Scientific Data",
+    "type": "data-paper",
+    "volume": "5",
+    "issue": "1",
+    "first_page": "180161",
+    "last_page": "180161",
+    "abstract": "Training of neural networks for automated diagnosis of pigmented skin lesions is hampered by the small size and lack of diversity of available datasets of dermatoscopic images. We tackle this problem by releasing the HAM10000 (\"Human Against Machine with 10000 training images\") dataset. We collected dermatoscopic images from different populations acquired and stored by different modalities. Given this diversity we had to apply different acquisition and cleaning methods and developed semi-automatic workflows utilizing specifically trained neural networks. The final dataset consists of 10015 dermatoscopic images which are released as a training set for academic machine learning purposes and are publicly available through the ISIC archive. This benchmark dataset can be used for machine learning and for comparisons with human experts. Cases include a representative collection of all important diagnostic categories in the realm of pigmented lesions. More than 50% of lesions have been confirmed by pathology, while the ground truth for the rest of the cases was either follow-up, expert consensus, or confirmation by in-vivo confocal microscopy."
+  },
+  {
+    "doi": "10.1109/CVPR.2016.90",
+    "year": 2016,
+    "title": "Deep Residual Learning for Image Recognition",
+    "authors": [
+      "Kaiming He",
+      "Xiangyu Zhang",
+      "Shaoqing Ren",
+      "Jian Sun"
+    ],
+    "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+    "type": "conference-paper",
+    "volume": "2016",
+    "issue": null,
+    "first_page": "770",
+    "last_page": "778",
+    "abstract": "Deeper neural networks are more difficult to train. We present a residual learning framework to ease the training of networks that are substantially deeper than those used previously. We explicitly reformulate the layers as learning residual functions with reference to the layer inputs, instead of learning unreferenced functions. We provide comprehensive empirical evidence showing that these residual networks are easier to optimize, and can gain accuracy from considerably increased depth. On the ImageNet dataset we evaluate residual nets with a depth of up to 152 layers - 8× deeper than VGG nets [40] but still having lower complexity. An ensemble of these residual nets achieves 3.57% error on the ImageNet test set. This result won the 1st place on the ILSVRC 2015 classification task. We also present analysis on CIFAR-10 with 100 and 1000 layers. The depth of representations is of central importance for many visual recognition tasks. Solely due to our extremely deep representations, we obtain a 28% relative improvement on the COCO object detection dataset. Deep residual nets are foundations of our submissions to ILSVRC & COCO 2015 competitions1, where we also won the 1st places on t"
+  },
+  {
+    "doi": "10.1109/ICCV.2017.74",
+    "year": 2017,
+    "title": "Grad-CAM: Visual Explanations from Deep Networks via Gradient-Based Localization",
+    "authors": [
+      "Ramprasaath R. Selvaraju",
+      "Michael Cogswell",
+      "Abhishek Das",
+      "Ramakrishna Vedantam",
+      "Devi Parikh",
+      "Dhruv Batra"
+    ],
+    "venue": "IEEE/CVF International Conference on Computer Vision (ICCV)",
+    "type": "conference-paper",
+    "volume": null,
+    "issue": null,
+    "first_page": "618",
+    "last_page": "626",
+    "abstract": "We propose a technique for producing `visual explanations' for decisions from a large class of Convolutional Neural Network (CNN)-based models, making them more transparent. Our approach - Gradient-weighted Class Activation Mapping (Grad-CAM), uses the gradients of any target concept (say logits for `dog' or even a caption), flowing into the final convolutional layer to produce a coarse localization map highlighting the important regions in the image for predicting the concept. Unlike previous approaches, Grad- CAM is applicable to a wide variety of CNN model-families: (1) CNNs with fully-connected layers (e.g. VGG), (2) CNNs used for structured outputs (e.g. captioning), (3) CNNs used in tasks with multi-modal inputs (e.g. visual question answering) or reinforcement learning, without architectural changes or re-training. We combine Grad-CAM with existing fine-grained visualizations to create a high-resolution class-discriminative visualization, Guided Grad-CAM, and apply it to image classification, image captioning, and visual question answering (VQA) models, including ResNet-based architectures. In the context of image classification models, our visualizations (a) lend insights i"
+  },
+  {
+    "doi": "10.1109/ISBI.2018.8363547",
+    "year": 2018,
+    "title": "Skin lesion analysis toward melanoma detection: A challenge at the 2017 International symposium on biomedical imaging (ISBI), hosted by the international skin imaging collaboration (ISIC)",
+    "authors": [
+      "Noel Codella",
+      "David A. Gutman",
+      "M. Emre Celebi",
+      "Brian Helba",
+      "Michael Armando Marchetti",
+      "Stephen W. Dusza",
+      "Aadi Kalloo",
+      "Konstantinos Liopyris",
+      "Nabin K. Mishra",
+      "Harald Kittler",
+      "Allan C. Halpern"
+    ],
+    "venue": "IEEE International Symposium on Biomedical Imaging (ISBI)",
+    "type": "conference-paper",
+    "volume": null,
+    "issue": null,
+    "first_page": "168",
+    "last_page": "172",
+    "abstract": "This article describes the design, implementation, and results of the latest installment of the dermoscopic image analysis benchmark challenge. The goal is to support research and development of algorithms for automated diagnosis of melanoma, the most lethal skin cancer. The challenge was divided into 3 tasks: lesion segmentation, feature detection, and disease classification. Participation involved 593 registrations, 81 pre-submissions, 46 finalized submissions (including a 4-page manuscript), and approximately 50 attendees, making this the largest standardized and comparative study in this field to date. While the official challenge duration and ranking of participants has concluded, the dataset snapshots remain available for further research and development."
+  },
+  {
+    "doi": "10.1016/j.cmpb.2024.108231",
+    "year": 2024,
+    "title": "Empirical validation of Conformal Prediction for trustworthy skin lesions classification",
+    "authors": [
+      "Jamil Fayyad",
+      "Shadi Alijani",
+      "Homayoun Najjaran"
+    ],
+    "venue": "Computer Methods and Programs in Biomedicine",
+    "type": "article",
+    "volume": "253",
+    "issue": null,
+    "first_page": "108231",
+    "last_page": "108231",
+    "abstract": "BACKGROUND AND OBJECTIVE: Uncertainty quantification is a pivotal field that contributes to realizing reliable and robust systems. It becomes instrumental in fortifying safe decisions by providing complementary information, particularly within high-risk applications. existing studies have explored various methods that often operate under specific assumptions or necessitate substantial modifications to the network architecture to effectively account for uncertainties. The objective of this paper is to study Conformal Prediction, an emerging distribution-free uncertainty quantification technique, and provide a comprehensive understanding of the advantages and limitations inherent in various methods within the medical imaging field. METHODS: In this study, we developed Conformal Prediction, Monte Carlo Dropout, and Evidential Deep Learning approaches to assess uncertainty quantification in deep neural networks. The effectiveness of these methods is evaluated using three public medical imaging datasets focused on detecting pigmented skin lesions and blood cell types. RESULTS: The experimental results demonstrate a significant enhancement in uncertainty quantification with the utilization of the Conformal Prediction method, surpassing the performance of the other two methods. Furthermore, the results present insights into the effectiveness of each uncertainty method in handling Out-of-Distribution samples from domain-shifted datasets. Our code is available at: github.com/jfayyad/C"
+  },
+  {
+    "doi": "10.1016/S0010-4825(97)00020-6",
+    "year": 1997,
+    "title": "Dullrazor®: A software approach to hair removal from images",
+    "authors": [
+      "Tim Lee",
+      "Vincent Ng",
+      "Richard P. Gallagher",
+      "Andrew J. Coldman",
+      "David I. McLean"
+    ],
+    "venue": "Computers in Biology and Medicine",
+    "type": "article",
+    "volume": "27",
+    "issue": "6",
+    "first_page": "533",
+    "last_page": "543",
+    "abstract": ""
+  },
+  {
+    "doi": "10.1007/s10462-023-10562-9",
+    "year": 2023,
+    "title": "A survey of uncertainty in deep neural networks",
+    "authors": [
+      "Jakob Gawlikowski",
+      "Cedrique Rovile Njieutcheu Tassi",
+      "Mohsin Ali",
+      "Jong‐Seok Lee",
+      "Matthias Humt",
+      "Jianxiang Feng",
+      "Anna Kruspe",
+      "Rudolph Triebel",
+      "Peter Jung",
+      "Ribana Roscher",
+      "Muhammad Shahzad",
+      "Wen Yang",
+      "Richard Bamler",
+      "Xiao Xiang Zhu"
+    ],
+    "venue": "Artificial Intelligence Review",
+    "type": "article",
+    "volume": "56",
+    "issue": "S1",
+    "first_page": "1513",
+    "last_page": "1589",
+    "abstract": "Over the last decade, neural networks have reached almost every field of science and become a crucial part of various real world applications. Due to the increasing spread, confidence in neural network predictions has become more and more important. However, basic neural networks do not deliver certainty estimates or suffer from over- or under-confidence, i.e. are badly calibrated. To overcome this, many researchers have been working on understanding and quantifying uncertainty in a neural network’s prediction. As a result, different types and sources of uncertainty have been identified and various approaches to measure and quantify uncertainty in neural networks have been proposed. This work gives a comprehensive overview of uncertainty estimation in neural networks, reviews recent advances in the field, highlights current challenges, and identifies potential research opportunities. It is intended to give anyone interested in uncertainty estimation in neural networks a broad overview and introduction, without presupposing prior knowledge in this field. For that, a comprehensive introduction to the most crucial sources of uncertainty is given and their separation into reducible model uncertainty and irreducible data uncertainty is presented. The modeling of these uncertainties based on deterministic neural networks, Bayesian neural networks (BNNs), ensemble of neural networks, and test-time data augmentation approaches is introduced and different branches of these fields as w"
+  },
+  {
+    "doi": "10.1109/CVPR.2017.243",
+    "year": 2017,
+    "title": "Densely Connected Convolutional Networks",
+    "authors": [
+      "Gao Ming Huang",
+      "Zhuang Liu",
+      "Laurens J. P. van der Maaten",
+      "Kilian Q. Weinberger"
+    ],
+    "venue": "IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings - IEEE Computer Society Conference on Computer Vision and Pattern Recognition/Proceedings",
+    "type": "conference-paper",
+    "volume": null,
+    "issue": null,
+    "first_page": "2261",
+    "last_page": "2269",
+    "abstract": "Recent work has shown that convolutional networks can be substantially deeper, more accurate, and efficient to train if they contain shorter connections between layers close to the input and those close to the output. In this paper, we embrace this observation and introduce the Dense Convolutional Network (DenseNet), which connects each layer to every other layer in a feed-forward fashion. Whereas traditional convolutional networks with L layers have L connections-one between each layer and its subsequent layer-our network has L(L+1)/2 direct connections. For each layer, the feature-maps of all preceding layers are used as inputs, and its own feature-maps are used as inputs into all subsequent layers. DenseNets have several compelling advantages: they alleviate the vanishing-gradient problem, strengthen feature propagation, encourage feature reuse, and substantially reduce the number of parameters. We evaluate our proposed architecture on four highly competitive object recognition benchmark tasks (CIFAR-10, CIFAR-100, SVHN, and ImageNet). DenseNets obtain significant improvements over the state-of-the-art on most of them, whilst requiring less memory and computation to achieve high performance. Code and pre-trained models are available at https://github.com/liuzhuang13/DenseNet."
+  },
+  {
+    "doi": "10.1002/j.1538-7305.1948.tb01338.x",
+    "year": 1948,
+    "title": "A Mathematical Theory of Communication",
+    "authors": [
+      "Claude E. Shannon"
+    ],
+    "venue": "Bell System Technical Journal",
+    "type": "article",
+    "volume": "27",
+    "issue": "3",
+    "first_page": "379",
+    "last_page": "423",
+    "abstract": "The recent development of various methods of modulation such as PCM and PPM which exchange bandwidth for signal-to-noise ratio has intensified the interest in a general theory of communication. A basis for such a theory is contained in the important papers of Nyquist1and Hartley2on this subject. In the present paper we will extend the theory to include a number of new factors, in particular the effect of noise in the channel, and the savings possible due to the statistical structure of the original message and due to the nature of the final destination of the information."
+  },
+  {
+    "doi": "10.2307/2531595",
+    "year": 1988,
+    "title": "Comparing the Areas under Two or More Correlated Receiver Operating Characteristic Curves: A Nonparametric Approach",
+    "authors": [
+      "Elizabeth R. DeLong",
+      "David M. DeLong",
+      "Daniel L. Clarke‐Pearson"
+    ],
+    "venue": "Biometrics",
+    "type": "article",
+    "volume": "44",
+    "issue": "3",
+    "first_page": "837",
+    "last_page": "837",
+    "abstract": "Methods of evaluating and comparing the performance of diagnostic tests are of increasing importance as new tests are developed and marketed. When a test is based on an observed variable that lies on a continuous or graded scale, an assessment of the overall value of the test can be made through the use of a receiver operating characteristic (ROC) curve. The curve is constructed by varying the cutpoint used to determine which values of the observed variable will be considered abnormal and then plotting the resulting sensitivities against the corresponding false positive rates. When two or more empirical curves are constructed based on tests performed on the same individuals, statistical analysis on differences between curves must take into account the correlated nature of the data. This paper presents a nonparametric approach to the analysis of areas under correlated ROC curves, by using the theory on generalized U-statistics to generate an estimated covariance matrix."
+  },
+  {
+    "doi": "10.1038/s41598-023-49721-x",
+    "year": 2024,
+    "title": "DDCNN-F: double decker convolutional neural network 'F' feature fusion as a medical image classification framework",
+    "authors": [
+      "Nirmala Veeramani",
+      "J. Premaladha",
+      "Raghunathan Krishankumar",
+      "Kattur Soundarapandian Ravichandran",
+      "Amir H. Gandomi"
+    ],
+    "venue": "Scientific Reports",
+    "type": "article",
+    "volume": "14",
+    "issue": "1",
+    "first_page": "676",
+    "last_page": "676",
+    "abstract": "Melanoma is a severe skin cancer that involves abnormal cell development. This study aims to provide a new feature fusion framework for melanoma classification that includes a novel 'F' Flag feature for early detection. This novel 'F' indicator efficiently distinguishes benign skin lesions from malignant ones known as melanoma. The article proposes an architecture that is built in a Double Decker Convolutional Neural Network called DDCNN future fusion. The network's deck one, known as a Convolutional Neural Network (CNN), finds difficult-to-classify hairy images using a confidence factor termed the intra-class variance score. These hirsute image samples are combined to form a Baseline Separated Channel (BSC). By eliminating hair and using data augmentation techniques, the BSC is ready for analysis. The network's second deck trains the pre-processed BSC and generates bottleneck features. The bottleneck features are merged with features generated from the ABCDE clinical bio indicators to promote classification accuracy. Different types of classifiers are fed to the resulting hybrid fused features with the novel 'F' Flag feature. The proposed system was trained using the ISIC 2019 and ISIC 2020 datasets to assess its performance. The empirical findings expose that the DDCNN feature fusion strategy for exposing malignant melanoma achieved a specificity of 98.4%, accuracy of 93.75%, precision of 98.56%, and Area Under Curve (AUC) value of 0.98. This study proposes a novel approach"
+  },
+  {
+    "doi": "10.3390/diagnostics14010089",
+    "year": 2023,
+    "title": "Combining State-of-the-Art Pre-Trained Deep Learning Models: A Noble Approach for Skin Cancer Detection Using Max Voting Ensemble",
+    "authors": [
+      "Md. Mamun Hossain",
+      "Md. Moazzem Hossain",
+      "Most. Binoee Arefin",
+      "F Akhtar",
+      "John Blake"
+    ],
+    "venue": "Diagnostics",
+    "type": "article",
+    "volume": "14",
+    "issue": "1",
+    "first_page": "89",
+    "last_page": "89",
+    "abstract": "Skin cancer poses a significant healthcare challenge, requiring precise and prompt diagnosis for effective treatment. While recent advances in deep learning have dramatically improved medical image analysis, including skin cancer classification, ensemble methods offer a pathway for further enhancing diagnostic accuracy. This study introduces a cutting-edge approach employing the Max Voting Ensemble Technique for robust skin cancer classification on ISIC 2018: Task 1-2 dataset. We incorporate a range of cutting-edge, pre-trained deep neural networks, including MobileNetV2, AlexNet, VGG16, ResNet50, DenseNet201, DenseNet121, InceptionV3, ResNet50V2, InceptionResNetV2, and Xception. These models have been extensively trained on skin cancer datasets, achieving individual accuracies ranging from 77.20% to 91.90%. Our method leverages the synergistic capabilities of these models by combining their complementary features to elevate classification performance further. In our approach, input images undergo preprocessing for model compatibility. The ensemble integrates the pre-trained models with their architectures and weights preserved. For each skin lesion image under examination, every model produces a prediction. These are subsequently aggregated using the max voting ensemble technique to yield the final classification, with the majority-voted class serving as the conclusive prediction. Through comprehensive testing on a diverse dataset, our ensemble outperformed individual models"
+  },
+  {
+    "doi": "10.1007/s11042-024-19864-8",
+    "year": 2024,
+    "title": "Melanoma skin cancer detection based on deep learning methods and binary Harris Hawk optimization",
+    "authors": [
+      "Noorah Jaber Faisal Jaber",
+      "Ayhan Akbaş"
+    ],
+    "venue": "Multimedia Tools and Applications",
+    "type": "article",
+    "volume": "84",
+    "issue": "22",
+    "first_page": "25709",
+    "last_page": "25722",
+    "abstract": "The issue of skin cancer has garnered significant attention from the scientific community worldwide, with melanoma being the most lethal and uncommon form of the disease. Melanoma occurs due to the uncontrolled growth of melanocyte cells, which are responsible for imparting color to the skin. If left untreated, melanoma can spread throughout the body and cause death. Early detection of melanoma can lower its mortality rate. In this study, we propose a robust Convolutional Neural Network (CNN)-based method for classifying melanoma images as healthy or non-healthy. To train and test the model, we utilized public datasets from International Skin Imaging Collaboration (ISIC). Additionally, we compared our method with other classification techniques, including Support Vector Machine (SVM), Decision Tree, and K-Nearest Neighbors (K-NN), using the Harris Hawks Optimization algorithm. The results of our method showed superior performance compared to the other approaches."
+  },
+  {
+    "doi": "10.1007/s10791-025-09541-1",
+    "year": 2025,
+    "title": "SkinSight: advancing deep learning for skin cancer diagnosis and classification",
+    "authors": [
+      "Nazish Ashfaq",
+      "Zobia Suhail",
+      "Adnan Khalid",
+      "Nadeem Sarwar",
+      "Asma Irshad",
+      "Orhan Yaman",
+      "Abeer Alubaidi",
+      "Fatma M. Ahmed",
+      "Faris A. Almalki"
+    ],
+    "venue": "Discover Computing",
+    "type": "article",
+    "volume": "28",
+    "issue": "1",
+    "first_page": "63",
+    "last_page": null,
+    "abstract": "Skin cancer is most likely to disseminate to other parts of the human body if it is not detected and treated in a timely manner. Consequently, early detection is crucial for prompt and effective treatment. The evident similarity between skin conditions has complicated medical diagnosis. Although melanoma is the most well-known form of skin cancer, other diseases have caused a significant number of deaths in recent years. Recent advances in computerized methods for mak- ing these diagnoses have made them more accurate and quicker, which is very encouraging. The absence of sizable datasets is one of the greatest obstacles to developing a reliable automatic classification system. For this purpose, the ISIC Skin Lesion Classification Challenge provided 25331 images from eight distinct classifications. This paper presents a CNN-based deep learning model for cuta- neous cancer detection. Its primary objective is to categorize skin lesions based on Dermoscope images. With a sensitivity of 55.32%, a specificity of 88.92%, an accuracy of 90.18%, a precision of 91.01%, a dice accuracy of 90.80%, and a jac- card accuracy of 83.37%, our method has yielded results that are significantly superior to those of existing methods. The proposed technique is significantly superior to the existing methods for recognizing and categorizing skin diseases."
+  },
+  {
+    "doi": "10.48550/arxiv.1506.02142",
+    "year": 2016,
+    "title": "Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning",
+    "authors": [
+      "Yarin Gal",
+      "Zoubin Ghahramani"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "type": "conference-paper",
+    "volume": null,
+    "issue": null,
+    "first_page": null,
+    "last_page": null,
+    "abstract": ""
+  },
+  {
+    "doi": "10.48550/arxiv.1706.04599",
+    "year": 2017,
+    "title": "On Calibration of Modern Neural Networks",
+    "authors": [
+      "Chuan Guo",
+      "Geoff Pleiss",
+      "Yu Sun",
+      "Kilian Q. Weinberger"
+    ],
+    "venue": "arXiv",
+    "type": "preprint",
+    "volume": null,
+    "issue": null,
+    "first_page": "1321",
+    "last_page": "1330",
+    "abstract": ""
+  },
+  {
+    "doi": "10.48550/arxiv.1703.04977",
+    "year": 2017,
+    "title": "What Uncertainties Do We Need in Bayesian Deep Learning for Computer Vision?",
+    "authors": [
+      "Kendall, Alex",
+      "Yarin Gal"
+    ],
+    "venue": "neural information processing systems",
+    "type": "conference-paper",
+    "volume": "30",
+    "issue": null,
+    "first_page": null,
+    "last_page": null,
+    "abstract": ""
+  },
+  {
+    "doi": "10.48550/arxiv.1906.02530",
+    "year": 2019,
+    "title": "Can You Trust Your Model's Uncertainty? Evaluating Predictive Uncertainty Under Dataset Shift",
+    "authors": [
+      "Yaniv Ovadia",
+      "Emily Fertig",
+      "Jie Ren",
+      "Zachary Nado",
+      "D. Sculley",
+      "Sebastian Nowozin",
+      "Joshua V. Dillon",
+      "Balaji Lakshminarayanan",
+      "Jasper Snoek"
+    ],
+    "venue": "neural information processing systems",
+    "type": "conference-paper",
+    "volume": "32",
+    "issue": null,
+    "first_page": "13969",
+    "last_page": "13980",
+    "abstract": ""
+  },
+  {
+    "doi": "10.48550/arxiv.1905.11946",
+    "year": 2019,
+    "title": "EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks",
+    "authors": [
+      "Mingxing Tan",
+      "Quoc Viet Le"
+    ],
+    "venue": "International Conference on Machine Learning",
+    "type": "conference-paper",
+    "volume": null,
+    "issue": null,
+    "first_page": null,
+    "last_page": null,
+    "abstract": ""
+  }
+]
